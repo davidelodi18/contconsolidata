@@ -130,6 +130,8 @@
   .tbl.prospetto tr.subtot td { font-weight: 700; border-bottom: 2px solid var(--rule-2); }
   .tbl.prospetto tr.grand td { font-weight: 700; background: var(--brand); color: #fff; border-bottom: none; }
   .tbl.prospetto tr.grand td .neg { color: #ffb3b3; }
+  .tbl.storico td, .tbl.storico th { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  .tbl.storico td:first-child { min-width: 190px; }
   .tbl.prospetto td.cons { background: rgba(43,52,64,.04); font-weight: 600; }
   .tbl.prospetto tr.grand td.cons { background: var(--brand-2); }
   .caret { display: inline-block; width: 16px; color: var(--ink-3); }
@@ -191,7 +193,7 @@
 <div id="root"></div>
 <script type="text/babel" data-presets="env,react">
 const { useState, useEffect, useMemo, useRef, Fragment } = React;
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 
 /* ============================================================
    ENTI DEL GRUPPO
@@ -1526,42 +1528,136 @@ function ModuloGruppo({ g: g0, piani, gruppi, suggeriti, onSave, onClose }) {
 }
 
 /* ============================================================
-   PAGINA: STORICO DELLE CHIUSURE MENSILI
+   PAGINA: STORICO — l'anno diviso per mesi
+   Ogni mese: stato patrimoniale a fine mese e conto economico del mese,
+   calcolati dal vivo con elisioni e rettifiche di quel mese.
    ============================================================ */
 function PageStorico({ arch, onToast }) {
+  const oggi = oggiISO();
+  const ymOggi = oggi.slice(0, 7);
+  const [tipo, setTipo] = useState("anno");          // anno solare o stagione set-ago
+  const [anno, setAnno] = useState(() => { const y = Number(oggi.slice(0, 4)), m = Number(oggi.slice(5, 7)); return tipo === "anno" ? y : (m >= 9 ? y : y - 1); });
+  const [vista, setVista] = useState("cons");          // cons | futsal | proloco
   const [vedi, setVedi] = useState(null);
-  const lista = Object.entries(arch.chiusure || {}).filter(([, c]) => c && typeof c === "object").map(([k, c]) => ({ ...c, mese: c.mese || k })).sort((a, b) => b.mese.localeCompare(a.mese));
-  const g = (o, k) => (o && typeof o[k] === "number") ? o[k] : 0;
-  const elimina = async c => {
-    if (!confirm(`Elimino il consolidato salvato di ${nomeMese(c.mese)}?`)) return;
-    try { await archRef(`chiusure/${c.mese}`).remove(); onToast("Eliminato"); } catch (e) { onToast("Errore: " + (e.message || e), "error"); }
+  const mesi = useMemo(() => Array.from({ length: 12 }, (_, i) => tipo === "anno" ? `${anno}-${pad2(i + 1)}` : addMesi(`${anno}-09`, i)), [anno, tipo]);
+  const attivi = mesi.filter(m => m <= ymOggi);
+  const richieste = useMemo(() => attivi.length ? richiesteStagioni(attivi.map(fineMese), `${attivi[0]}-01`, fineMese(attivi[attivi.length - 1])) : [], [attivi.join()]);
+  const { v, pronte, errori } = useStagioni(richieste);
+
+  const dati = useMemo(() => {
+    if (!pronte) return null;
+    const perMese = {};
+    for (const m of attivi) {
+      const r = calcolaConsolidato({ fineSP: fineMese(m), daCE: `${m}-01`, aCE: fineMese(m), gruppi: arch.gruppi, rettifiche: rettificheMese(arch, m) });
+      if (!r.pronto) return null;
+      perMese[m] = r;
+    }
+    // righe: macro voci presenti in almeno un mese, nell'ordine dei prospetti
+    const righe = (area) => {
+      const out = []; const visti = new Set();
+      const SEZ = area === "SP" ? SEZ_SP : SEZ_CE;
+      SEZ.forEach(sz => {
+        const macro = [];
+        attivi.forEach(m => (perMese[m][area === "SP" ? "sp" : "ce"].find(x => x.key === sz.key) || { macro: [] }).macro.forEach(mm => {
+          const k = sz.key + "|" + mm.key; if (visti.has(k)) return; visti.add(k); macro.push({ key: mm.key, label: mm.label });
+        }));
+        const ordine = sz.macro.map(x => x[0]);
+        macro.sort((x, y) => { const ix = ordine.indexOf(x.key), iy = ordine.indexOf(y.key); return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy); });
+        out.push({ sez: sz.key, titolo: sz.titolo, segno: sz.segno, macro });
+      });
+      return out;
+    };
+    return { perMese, sp: righe("SP"), ce: righe("CE") };
+  }, [v, pronte, arch.gruppi, arch.rettifiche, mesi.join()]);
+
+  const col = t => !t ? 0 : (vista === "cons" ? t.cons : t.v[vista]);
+  const valore = (m, area, sez, macro) => {
+    const r = dati.perMese[m]; if (!r) return null;
+    const s = r[area === "SP" ? "sp" : "ce"].find(x => x.key === sez); if (!s) return 0;
+    if (macro === null) return col(s.tot);
+    const mm = s.macro.find(x => x.key === macro); return mm ? col(mm.tot) : 0;
   };
-  const crono = [...lista].reverse();
+  const cella = (x, segno, forte) => x === null ? <td className="num muted">·</td> : <td className="num" style={forte ? { fontWeight: 700 } : null}><Num v={x} segno={segno} /></td>;
+  const chiusure = arch.chiusure || {};
+  const elimina = async m => {
+    if (!confirm(`Elimino il consolidato salvato di ${nomeMese(m)}?`)) return;
+    try { await archRef(`chiusure/${m}`).remove(); onToast("Eliminato"); } catch (e) { onToast("Errore: " + (e.message || e), "error"); }
+  };
+  const etichettaPeriodo = tipo === "anno" ? `Anno ${anno}` : `Stagione ${anno}-${String(anno + 1).slice(2)}`;
+  const cambiaTipo = t => { if (t === tipo) return; const y = Number(oggi.slice(0, 4)), m = Number(oggi.slice(5, 7)); setTipo(t); setAnno(t === "anno" ? y : (m >= 9 ? y : y - 1)); };
+
+  const blocco = (titolo, area, gruppi, conTotale) => (
+    <>
+      <h3 className="sec">{titolo} <span className="hint">{area === "SP" ? "saldi a fine mese" : "movimenti del singolo mese"}</span></h3>
+      <div className="tbl-wrap">
+        <table className="tbl prospetto storico">
+          <thead><tr><th>Voce</th>{mesi.map(m => <th key={m} className="num">{meseBreve(m)}{chiusure[m] ? " ✓" : ""}</th>)}{conTotale && <th className="num">Totale</th>}</tr></thead>
+          <tbody>
+            {gruppi.map(g => (
+              <Fragment key={g.sez}>
+                <tr className="sez"><td colSpan={mesi.length + (conTotale ? 2 : 1)}>{g.titolo}</td></tr>
+                {g.macro.length === 0 && <tr><td colSpan={mesi.length + (conTotale ? 2 : 1)} className="muted" style={{ fontSize: 12.5 }}>Nessun saldo</td></tr>}
+                {g.macro.map(mm => {
+                  const vals = mesi.map(m => valore(m, area, g.sez, mm.key));
+                  return <tr key={mm.key}><td>{mm.label}</td>{vals.map((x, i) => <Fragment key={i}>{cella(x, g.segno)}</Fragment>)}{conTotale && cella(vals.reduce((s, x) => s + (x || 0), 0), g.segno, true)}</tr>;
+                })}
+                {g.macro.length > 0 && (() => { const vals = mesi.map(m => valore(m, area, g.sez, null)); return <tr className="subtot"><td>Totale {g.titolo.toLowerCase()}</td>{vals.map((x, i) => <Fragment key={i}>{cella(x, g.segno)}</Fragment>)}{conTotale && cella(vals.reduce((s, x) => s + (x || 0), 0), g.segno, true)}</tr>; })()}
+              </Fragment>
+            ))}
+            {area === "CE" && (() => {
+              const vals = mesi.map(m => dati.perMese[m] ? col(dati.perMese[m].risultatoCE) : null);
+              return <tr className="grand"><td>Risultato del mese</td>{vals.map((x, i) => <Fragment key={i}>{cella(x, 1)}</Fragment>)}{cella(vals.reduce((s, x) => s + (x || 0), 0), 1, true)}</tr>;
+            })()}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+
   return (
     <div>
-      <div className="page-head"><div><h2>Storico consolidati</h2><div className="sub">I consolidati mensili salvati, per confrontare i mesi</div></div></div>
-      {lista.length === 0 ? <div className="card empty">Nessun consolidato salvato. Dalla pagina <strong>Consolidato mensile</strong> usa “Salva consolidato” a fine mese.</div> : (<>
-        {crono.length > 1 && <div className="card" style={{ marginBottom: 16 }}><GraficoLiquidita mesi={crono.map(c => c.mese)} serie={Object.fromEntries(ENTI.map(e => [e.id, crono.map(c => g(c.liquidita, e.id))]))} /></div>}
+      <div className="page-head">
+        <div><h2>Storico</h2><div className="sub">{etichettaPeriodo} mese per mese · ✓ = consolidato del mese salvato</div></div>
+        <div className="toolbar">
+          <Segmenti valore={tipo} opzioni={[["anno", "Anno solare"], ["stagione", "Stagione set–ago"]]} onChange={cambiaTipo} />
+          <button className="btn sm" onClick={() => setAnno(anno - 1)}>‹</button>
+          <strong style={{ minWidth: 70, textAlign: "center" }}>{tipo === "anno" ? anno : `${anno}-${String(anno + 1).slice(2)}`}</strong>
+          <button className="btn sm" onClick={() => setAnno(anno + 1)}>›</button>
+          <Segmenti valore={vista} opzioni={[["cons", "Gruppo"], ...ENTI.map(e => [e.id, e.breve])]} onChange={setVista} />
+        </div>
+      </div>
+      {attivi.length === 0 ? <div className="card empty">Periodo futuro: ancora nessun mese da mostrare.</div>
+        : !dati ? <Caricamento errori={errori} /> : (<>
+        <div className="card" style={{ marginBottom: 4 }}>
+          <GraficoLiquidita mesi={attivi} serie={Object.fromEntries(ENTI.map(e => [e.id, attivi.map(m => dati.perMese[m].liq.v[e.id])]))} />
+        </div>
+        {vista !== "cons" && <div className="avviso info" style={{ marginTop: 12 }}>Stai vedendo solo {ENTE[vista].nome}, prima delle elisioni infragruppo.</div>}
+        {blocco("Stato patrimoniale", "SP", dati.sp, false)}
+        {blocco("Conto economico", "CE", dati.ce, true)}
+        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Il mese in corso è provvisorio. Le rettifiche manuali di ogni mese sono comprese.</div>
+      </>)}
+
+      <h3 className="sec">Consolidati salvati</h3>
+      {Object.keys(chiusure).length === 0 ? <div className="card muted" style={{ fontSize: 13 }}>Nessuno ancora. A fine mese, dalla pagina <strong>Consolidato mensile</strong>, usa “Salva consolidato”: resta una fotografia di com'erano i numeri in quel momento.</div> : (
         <div className="tbl-wrap">
           <table className="tbl">
-            <thead><tr><th>Mese</th><th className="num">Liquidità gruppo</th><th className="num">Totale attivo</th><th className="num">Patrimonio netto</th><th className="num">Risultato CE</th><th>Periodo CE</th><th>Salvato</th><th></th></tr></thead>
+            <thead><tr><th>Mese</th><th className="num">Liquidità gruppo</th><th className="num">Patrimonio netto</th><th className="num">Risultato CE</th><th>Periodo CE</th><th>Salvato</th><th></th></tr></thead>
             <tbody>
-              {lista.map(c => (
-                <tr key={c.mese} className="click" onClick={() => setVedi(c)}>
-                  <td style={{ fontWeight: 600, textTransform: "capitalize" }}>{nomeMese(c.mese)}</td>
-                  <td className="num"><Num v={g(c.liquidita, "cons")} /></td>
-                  <td className="num"><Num v={g(c.attivo, "cons")} /></td>
-                  <td className="num"><Num v={g(c.pn, "cons")} segno={-1} /></td>
-                  <td className="num"><Num v={g(c.risultatoCE, "cons")} /></td>
+              {Object.entries(chiusure).filter(([, c]) => c && typeof c === "object").sort((a, b) => b[0].localeCompare(a[0])).map(([m, c]) => (
+                <tr key={m} className="click" onClick={() => setVedi({ ...c, mese: c.mese || m })}>
+                  <td style={{ fontWeight: 600, textTransform: "capitalize" }}>{nomeMese(m)}</td>
+                  <td className="num"><Num v={(c.liquidita || {}).cons} /></td>
+                  <td className="num"><Num v={(c.pn || {}).cons} segno={-1} /></td>
+                  <td className="num"><Num v={(c.risultatoCE || {}).cons} /></td>
                   <td style={{ fontSize: 12 }}>{c.periodoCE}</td>
                   <td style={{ fontSize: 12 }} className="muted">{fmtData(String(c.salvatoIl || "").slice(0, 10))}{c.utente ? " · " + c.utente : ""}</td>
-                  <td onClick={e => e.stopPropagation()}><button className="btn ghost sm" onClick={() => elimina(c)}>🗑</button></td>
+                  <td onClick={e => e.stopPropagation()}><button className="btn ghost sm" onClick={() => elimina(m)}>🗑</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </>)}
+      )}
       {vedi && <DettaglioChiusura c={vedi} onClose={() => setVedi(null)} />}
     </div>
   );
