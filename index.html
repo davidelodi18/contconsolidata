@@ -8,7 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Consolidato">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b3440'/%3E%3Ccircle cx='25' cy='32' r='13' fill='%232d5e3e'/%3E%3Ccircle cx='39' cy='32' r='13' fill='%231f6fb0' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -25 160 160'%3E%3Ccircle cx='58' cy='55' r='46' fill='%232d5e3e'/%3E%3Ccircle cx='102' cy='55' r='46' fill='%231f6fb0'/%3E%3Cpath d='M80 14.6 A46 46 0 0 1 80 95.4 A46 46 0 0 1 80 14.6 Z' fill='%232b3440'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -57,6 +59,9 @@
   /* layout */
   .topbar { background: var(--brand); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 20; padding-top: max(12px, env(safe-area-inset-top)); }
   .topbar h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 18px; margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; vertical-align: middle; }
+  .brand svg { width: 26px; height: 26px; flex: 0 0 26px; }
+  .brand .wm { font-family: 'Fraunces', Georgia, serif; font-weight: 500; letter-spacing: -0.01em; font-size: 20px; }
   .topbar h1 .sub { color: rgba(255,255,255,.7); font-size: 13px; font-style: italic; margin-left: 10px; }
   .topbar .conn { display: flex; gap: 6px; flex-wrap: wrap; }
   .topbar .conn span { font-size: 11px; border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 2px 9px; color: rgba(255,255,255,.9); white-space: nowrap; }
@@ -256,7 +261,10 @@
 <div id="root"></div>
 <script type="text/babel" data-presets="env,react">
 const { useState, useEffect, useMemo, useRef, Fragment } = React;
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
+const LOGO_CHIARO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -25 160 160"><circle cx="58" cy="55" r="46" fill="#2d5e3e"/><circle cx="102" cy="55" r="46" fill="#1f6fb0"/><path d="M80 14.6 A46 46 0 0 1 80 95.4 A46 46 0 0 1 80 14.6 Z" fill="#2b3440"/></svg>`;
+const LOGO_SCURO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -25 160 160"><circle cx="58" cy="55" r="46" fill="#2d5e3e"/><circle cx="102" cy="55" r="46" fill="#1f6fb0"/><path d="M80 14.6 A46 46 0 0 1 80 95.4 A46 46 0 0 1 80 14.6 Z" fill="#ffffff"/></svg>`;
+const Logo = ({ scuro, size }) => <span style={{ display: "inline-flex", width: size, height: size, flex: `0 0 ${size}px` }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: (scuro ? LOGO_SCURO : LOGO_CHIARO).replace("<svg ", `<svg width="${size}" height="${size}" `) }} />;
 
 /* ============================================================
    ENTI DEL GRUPPO
@@ -971,7 +979,7 @@ function Login({ auth }) {
   return (
     <div className="login-shell">
       <form className="login-card" onSubmit={entra}>
-        <div className="logo">Consolidato</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}><Logo size={48} /><div className="logo">Consolidato</div></div>
         <div className="tag">Futsal Fabbrico ASD + Pro Loco Fabbrico APS · servono gli accessi a tutte e due le contabilità</div>
         {ENTI.map(e => (
           <div key={e.id} className="login-ente" style={{ borderLeftColor: e.colore }}>
@@ -1838,7 +1846,7 @@ function App({ auth }) {
   return (
     <div>
       <div className="topbar">
-        <h1>Consolidato <span className="sub">Futsal Fabbrico + Pro Loco Fabbrico</span></h1>
+        <h1><span className="brand"><Logo scuro size={28} /><span className="wm">Consolidato</span></span><span className="sub">Futsal Fabbrico + Pro Loco Fabbrico</span></h1>
         <div className="conn">{ENTI.map(e => <span key={e.id} title={online[e.id] ? "Collegato in tempo reale" : "Non collegato"}><i style={{ background: online[e.id] ? "#7fd18f" : "#e9a23b" }} />{e.breve}</span>)}</div>
         <button onClick={esci}>Esci</button>
       </div>
