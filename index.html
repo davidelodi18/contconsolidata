@@ -175,17 +175,80 @@
   .login-ente .err { color: var(--neg); font-size: 12.5px; margin: -4px 0 10px; }
   .splash { min-height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--ink-3); }
 
-  @media (max-width: 860px) {
-    .layout { flex-direction: column; }
-    .sidebar { width: auto; flex: none; flex-direction: row; overflow-x: auto; padding: 8px; border-right: none; border-bottom: 1px solid var(--rule); position: sticky; top: 50px; z-index: 15; }
-    .sidebar .lab, .sidebar .foot { display: none; }
-    .navlink { white-space: nowrap; padding: 7px 12px; }
-    .main { padding: 18px 14px 50px; }
-    .topbar { padding: 10px 14px; flex-wrap: wrap; }
+  html, body { overflow-x: hidden; }
+  .grid2 > *, .kpi-grid > *, .layout > * { min-width: 0; }
+  .navlink .corto { display: none; }
+  .solo-mob { display: none; }
+  .mov-list { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+  .mov-item { display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--rule); align-items: center; }
+  .mov-item:last-child { border-bottom: none; }
+  .mov-item .c { flex: 1; min-width: 0; }
+  .mov-item .d { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mov-item .s { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mov-item .i { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ric-card { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 12px 14px; margin-bottom: 8px; }
+  .ric-card .r { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }
+
+  @media (max-width: 760px) {
+    input, select, textarea { font-size: 16px; }
+    .solo-desk { display: none !important; }
+    .solo-mob { display: block; }
+    .topbar { padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); gap: 10px; }
+    .topbar h1 { font-size: 18px; }
     .topbar h1 .sub { display: none; }
+    .topbar .conn { gap: 4px; }
+    .topbar .conn span { padding: 2px 7px; font-size: 10.5px; }
+    .topbar .conn i { margin-right: 4px; }
+    .layout { display: block; min-height: 0; }
+    .sidebar { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 30; width: auto; flex-direction: row; justify-content: space-around; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-right: none; border-top: 1px solid var(--rule); box-shadow: 0 -6px 20px rgba(20,20,20,.06); }
+    .sidebar .lab, .sidebar .foot { display: none; }
+    .navlink { flex: 1; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: 11px; text-align: center; border-radius: 8px; }
+    .navlink .ico { font-size: 19px; width: auto; opacity: .75; }
+    .navlink .lungo { display: none; }
+    .navlink .corto { display: inline; }
+    .navlink.active { background: var(--bg); color: var(--brand); font-weight: 700; }
+    .navlink.active .ico { opacity: 1; }
+    .main { padding: 16px 12px calc(92px + env(safe-area-inset-bottom)); }
+    .page-head { margin-bottom: 14px; gap: 10px; }
+    .page-head h2 { font-size: 23px; }
+    .page-head .sub { font-size: 12.5px; }
+    .toolbar { width: 100%; }
+    .seg { display: flex; width: 100%; }
+    .seg button { flex: 1; padding: 9px 4px; font-size: 12px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi { padding: 11px 12px; }
+    .kpi.wide { grid-column: 1 / -1; }
+    .kpi .label { font-size: 10px; }
+    .kpi .value { font-size: 19px; }
+    .kpi.wide .value { font-size: 24px; }
+    .kpi .hint { font-size: 11px; }
+    .liq-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .liq-card { padding: 10px 11px; }
+    .liq-card .head { font-size: 11.5px; }
+    .liq-card .saldo { font-size: 17px; }
+    .liq-card .delta { display: none; }
+    h3.sec { font-size: 17px; margin: 24px 0 10px; }
+    h3.sec .hint { display: block; width: 100%; font-size: 11.5px; }
+    .tbl { font-size: 12.5px; }
+    .tbl th, .tbl td { padding: 8px 9px; }
+    .tbl.prospetto td:first-child { min-width: 0; }
+    .tbl.prospetto tr.conto td:first-child { padding-left: 14px; }
+    .tbl.storico td:first-child, .tbl.storico th:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); min-width: 128px; max-width: 140px; white-space: normal; box-shadow: 1px 0 0 var(--rule); }
+    .tbl.storico th:first-child { background: var(--panel-2); }
+    .tbl.storico tr.sez td:first-child { background: var(--bg); position: static; }
+    .tbl.storico tr.grand td:first-child { background: var(--brand); }
+    .card { padding: 14px; }
     .grid2, .row2 { grid-template-columns: 1fr; }
-    .page-head h2 { font-size: 22px; }
-    .kpi .value { font-size: 21px; }
+    .rett-riga { grid-template-columns: 1fr 1fr 38px !important; }
+    .rett-riga > :nth-child(1) { grid-column: 1 / 3; grid-row: 1; }
+    .rett-riga > :nth-child(5) { grid-column: 3; grid-row: 1; }
+    .rett-riga > :nth-child(2) { grid-column: 1 / -1; }
+    .modal-bg { padding: 0; align-items: stretch; }
+    .modal { max-width: none !important; border-radius: 0; min-height: 100%; }
+    .modal-head { position: sticky; top: 0; z-index: 2; background: var(--panel); padding-top: max(14px, env(safe-area-inset-top)); }
+    .modal-body { padding: 14px 14px 40px; }
+    .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .login-card { padding: 24px 20px 20px; }
   }
 </style>
 </head>
@@ -193,7 +256,7 @@
 <div id="root"></div>
 <script type="text/babel" data-presets="env,react">
 const { useState, useEffect, useMemo, useRef, Fragment } = React;
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 
 /* ============================================================
    ENTI DEL GRUPPO
@@ -757,6 +820,12 @@ function Modal({ titolo, onClose, children, larghezza }) {
 function Segmenti({ valore, opzioni, onChange }) {
   return <div className="seg">{opzioni.map(([k, l]) => <button key={k} className={valore === k ? "on" : ""} onClick={() => onChange(k)}>{l}</button>)}</div>;
 }
+function useMobile() {
+  const q = "(max-width: 760px)";
+  const [m, setM] = useState(() => window.matchMedia ? window.matchMedia(q).matches : false);
+  useEffect(() => { if (!window.matchMedia) return; const mq = window.matchMedia(q); const f = () => setM(mq.matches); f(); mq.addEventListener ? mq.addEventListener("change", f) : mq.addListener(f); return () => { mq.removeEventListener ? mq.removeEventListener("change", f) : mq.removeListener(f); }; }, []);
+  return m;
+}
 const Num = ({ v, segno = 1, vuotoSeZero, forte }) => {
   const x = (Number(v) || 0) * segno;
   if (vuotoSeZero && zero(x)) return <span className="muted">—</span>;
@@ -794,26 +863,34 @@ function GraficoLiquidita({ mesi, serie }) {
 }
 
 /* Tabella SP / CE consolidata con apertura delle macro voci */
+const COLONNE_MOB = [["cons", "Consolidato"], ...ENTI.map(e => [e.id, e.breve]), ["elim", "Elisioni"], ["rett", "Rettif."]];
 function TabellaProspetto({ sezioni, piede }) {
   const [aperti, setAperti] = useState({});
-  const nCol = ENTI.length + 4;
-  const celle = (t, segno, soloEnte) => (<>
+  const mob = useMobile();
+  const [colM, setColM] = useState("cons");
+  const nCol = mob ? 2 : ENTI.length + 4;
+  const valCol = t => colM === "cons" ? t.cons : colM === "elim" ? t.elim : colM === "rett" ? t.rett : t.v[colM];
+  const celle = (t, segno, soloEnte) => mob ? (
+    <td className={"num" + (colM === "cons" ? " cons" : "")}>{soloEnte && soloEnte !== "*" && ENTE[colM] && soloEnte !== colM ? "" : <Num v={valCol(t)} segno={segno} vuotoSeZero={colM === "elim" || colM === "rett"} />}</td>
+  ) : (<>
     {ENTI.map(e => <td key={e.id} className="num">{soloEnte && soloEnte !== "*" && soloEnte !== e.id ? "" : <Num v={t.v[e.id]} segno={segno} />}</td>)}
     <td className="num"><Num v={t.elim} segno={segno} vuotoSeZero /></td>
     <td className="num"><Num v={t.rett} segno={segno} vuotoSeZero /></td>
     <td className="num cons"><Num v={t.cons} segno={segno} /></td>
   </>);
   return (
+    <>
+    {mob && <div style={{ marginBottom: 8 }}><Segmenti valore={colM} opzioni={COLONNE_MOB} onChange={setColM} /></div>}
     <div className="tbl-wrap">
       <table className="tbl prospetto">
         <thead>
-          <tr>
+          {mob ? <tr><th>Voce</th><th className="num">{(COLONNE_MOB.find(c => c[0] === colM) || [])[1]}</th></tr> : <tr>
             <th>Voce</th>
             {ENTI.map(e => <th key={e.id} className="num"><span className="dot" style={{ background: e.colore }} /> {e.breve}</th>)}
             <th className="num">Elisioni</th>
             <th className="num">Rettifiche</th>
             <th className="num">Consolidato</th>
-          </tr>
+          </tr>}
         </thead>
         <tbody>
           {sezioni.map(sz => (
@@ -844,6 +921,7 @@ function TabellaProspetto({ sezioni, piede }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
@@ -976,7 +1054,7 @@ function PageDashboard({ arch }) {
     <div>
       <HeadDashboard />
       <div className="kpi-grid">
-        <div className="kpi accent">
+        <div className="kpi accent wide">
           <div className="label">Liquidità del gruppo</div>
           <div className="value"><span className={totGruppo < 0 ? "neg" : ""}>{fmtEuro(totGruppo)}</span></div>
           <div className="hint">Futsal + Pro Loco, tutti i conti</div>
@@ -991,7 +1069,7 @@ function PageDashboard({ arch }) {
             </div>
           );
         })}
-        <div className="kpi">
+        <div className="kpi wide">
           <div className="label">Incassi − pagamenti di {MESI[Number(ym.slice(5)) - 1]}</div>
           <div className={"value " + (inc - pag < 0 ? "neg" : "pos")}>{fmtEuro(inc - pag)}</div>
           <div className="hint">+{fmt(inc)} · −{fmt(pag)}{!zero(infraEsclusi) ? ` · esclusi ${fmt(infraEsclusi)} tra i due enti` : ""}</div>
@@ -1026,15 +1104,15 @@ function PageDashboard({ arch }) {
           <h3 className="sec">Posizione a oggi <span className="hint">crediti e debiti tra i due enti elisi</span></h3>
           <div className="tbl-wrap">
             <table className="tbl">
-              <thead><tr><th></th>{ENTI.map(e => <th key={e.id} className="num">{e.breve}</th>)}<th className="num">Elisioni</th><th className="num">Gruppo</th></tr></thead>
+              <thead><tr><th></th>{ENTI.map(e => <th key={e.id} className="num">{e.breve}</th>)}<th className="num solo-desk">Elisioni</th><th className="num">Gruppo</th></tr></thead>
               <tbody>
                 {[["Liquidità", liqT, 1], ["Crediti", credT, 1], ["Debiti", debT, -1]].map(([l, t, s]) => (
-                  <tr key={l}><td>{l}</td>{ENTI.map(e => <td key={e.id} className="num"><Num v={t.v[e.id]} segno={s} /></td>)}<td className="num"><Num v={t.elim} segno={s} vuotoSeZero /></td><td className="num" style={{ fontWeight: 600 }}><Num v={t.cons} segno={s} /></td></tr>
+                  <tr key={l}><td>{l}</td>{ENTI.map(e => <td key={e.id} className="num"><Num v={t.v[e.id]} segno={s} /></td>)}<td className="num solo-desk"><Num v={t.elim} segno={s} vuotoSeZero /></td><td className="num" style={{ fontWeight: 600 }}><Num v={t.cons} segno={s} /></td></tr>
                 ))}
                 <tr style={{ fontWeight: 700, background: "var(--panel-2)" }}>
                   <td>Posizione netta</td>
                   {ENTI.map(e => <td key={e.id} className="num"><Num v={netto(t => t.v[e.id])} /></td>)}
-                  <td className="num"><Num v={netto(t => t.elim)} vuotoSeZero /></td>
+                  <td className="num solo-desk"><Num v={netto(t => t.elim)} vuotoSeZero /></td>
                   <td className="num"><Num v={netto(t => t.cons)} forte /></td>
                 </tr>
               </tbody>
@@ -1045,7 +1123,23 @@ function PageDashboard({ arch }) {
       </div>
 
       <h3 className="sec">Ultimi movimenti di cassa</h3>
-      <div className="tbl-wrap">
+      <div className="mov-list solo-mob">
+        {dati.ultimi.length === 0 && <div className="empty">Nessun movimento</div>}
+        {dati.ultimi.map(m => {
+          const st = dati.perEnte[m._ente].eff.st; const segno = m.tipo === "entrata" ? 1 : -1;
+          return (
+            <div key={"m" + m._ente + m._id} className="mov-item">
+              <span className="dot" style={{ background: ENTE[m._ente].colore, flex: "0 0 9px" }} />
+              <div className="c">
+                <div className="d">{m.descrizione || "(senza descrizione)"}</div>
+                <div className="s">{fmtData(m._data)} · {String((st.cm[Number(m.contoPdC)] || {}).nome || "—").trim()}{m._infra ? " · infragruppo" : ""}</div>
+              </div>
+              <div className={"i " + (segno > 0 ? "pos" : "neg")}>{segno > 0 ? "+" : "−"}{fmt(m.importo)}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="tbl-wrap solo-desk">
         <table className="tbl">
           <thead><tr><th style={{ width: 92 }}>Data</th><th style={{ width: 80 }}>Ente</th><th>Descrizione</th><th>Conto</th><th className="num">Importo</th></tr></thead>
           <tbody>
@@ -1155,7 +1249,7 @@ function PageConsolidato({ arch, utente, onToast }) {
         </div>
         <div className="toolbar">
           <button className="btn sm" onClick={() => setMese(addMesi(mese, -1))}>‹</button>
-          <input type="month" value={mese} onChange={e => e.target.value && setMese(e.target.value)} style={{ width: 160 }} />
+          <input type="month" value={mese} onChange={e => e.target.value && setMese(e.target.value)} style={{ width: 160, flex: "1 1 140px", maxWidth: 220 }} />
           <button className="btn sm" onClick={() => setMese(addMesi(mese, 1))}>›</button>
           <Segmenti valore={modo} opzioni={MODI_CE} onChange={setModo} />
         </div>
@@ -1169,16 +1263,16 @@ function PageConsolidato({ arch, utente, onToast }) {
         ]} />
 
         <div className="kpi-grid">
-          <div className="kpi accent"><div className="label">Liquidità del gruppo</div><div className="value"><Num v={res.liq.cons} /></div><div className="hint">a fine {nomeMese(mese)}</div></div>
+          <div className="kpi accent wide"><div className="label">Liquidità del gruppo</div><div className="value"><Num v={res.liq.cons} /></div><div className="hint">a fine {nomeMese(mese)}</div></div>
           <div className="kpi"><div className="label">Totale attivo</div><div className="value"><Num v={res.attivo.cons} /></div><div className="hint">dopo le elisioni</div></div>
           <div className="kpi"><div className="label">Patrimonio netto</div><div className="value"><Num v={res.pn.cons} segno={-1} /></div><div className="hint">risultato in corso compreso</div></div>
-          <div className="kpi"><div className="label">Risultato {modo === "mese" ? "del mese" : "del periodo"}</div><div className="value"><Num v={res.risultatoCE.cons} /></div><div className="hint">{per.label}</div></div>
+          <div className="kpi wide"><div className="label">Risultato {modo === "mese" ? "del mese" : "del periodo"}</div><div className="value"><Num v={res.risultatoCE.cons} /></div><div className="hint">{per.label}</div></div>
         </div>
 
         <div className="toolbar" style={{ marginTop: 14 }}>
           <button className="btn primary" onClick={salva}>💾 Salva consolidato di {nomeMese(mese)}</button>
           <button className="btn" onClick={() => esportaExcel(res, mese, per, rett)}>⬇ Excel</button>
-          <span className="muted" style={{ fontSize: 12 }}>{ENTI.map(e => `${e.breve}: ${etichettaEsercizio(e, res.enti[e.id].st.key)}`).join(" · ")}</span>
+          <span className="muted" style={{ fontSize: 12, flexBasis: "100%" }}>{ENTI.map(e => `${e.breve}: ${etichettaEsercizio(e, res.enti[e.id].st.key)}`).join(" · ")}</span>
         </div>
 
         <h3 className="sec">Stato patrimoniale <span className="hint">a fine {nomeMese(mese)} · clicca una voce per vedere i conti</span></h3>
@@ -1206,6 +1300,23 @@ function TabellaRiconciliazione({ riconc }) {
   const [aperto, setAperto] = useState(null);
   if (!riconc.length) return <div className="card muted" style={{ fontSize: 13 }}>Nessun gruppo infragruppo impostato: indicali nella pagina <strong>Infragruppo</strong>, così crediti/debiti e ricavi/costi tra i due enti vengono eliminati in automatico.</div>;
   const lato = v => zero(v) ? "0,00" : `${fmt(Math.abs(v))} ${v > 0 ? "D" : "A"}`;
+  const mob = useMobile();
+  if (mob) return (
+    <div>
+      {riconc.map(g => (
+        <div key={g.id} className="ric-card" onClick={() => setAperto(aperto === g.id ? null : g.id)}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start", marginBottom: 6 }}>
+            <div><strong style={{ fontSize: 13.5 }}>{g.nome || "(senza nome)"}</strong><div className="muted" style={{ fontSize: 11.5 }}>{g.tipo === "SP" ? "Crediti/debiti" : "Ricavi/costi"}</div></div>
+            {zero(g.diff) ? <span className="pill ok">quadra</span> : <span className="pill ko">da riconciliare</span>}
+          </div>
+          {ENTI.map(e => <div key={e.id} className="r"><span><span className="dot" style={{ background: e.colore }} /> {e.breve}</span><span>{lato(g.tot[e.id])}</span></div>)}
+          {!zero(g.diff) && <div className="r" style={{ fontWeight: 700 }}><span>Differenza</span><span className="neg">{lato(g.diff)}</span></div>}
+          {aperto === g.id && <div style={{ marginTop: 6, borderTop: "1px solid var(--rule)", paddingTop: 6 }}>{g.dettaglio.map(d => <div key={d.ente + d.codice} className="r" style={{ fontSize: 12 }}><span><PillEnte id={d.ente} /> {d.codice} · {d.nome}</span><span>{lato(d.v)}</span></div>)}</div>}
+        </div>
+      ))}
+      <div className="muted" style={{ fontSize: 11.5 }}>D = dare, A = avere. Tocca un gruppo per vedere i conti.</div>
+    </div>
+  );
   return (
     <div className="tbl-wrap">
       <table className="tbl">
@@ -1293,7 +1404,7 @@ function Rettifiche({ mese, lista, res, utente, onToast }) {
         <div className="card" style={{ marginTop: 10 }}>
           <div className="field"><label>Descrizione</label><input value={modulo.descrizione} placeholder="es. Contributo Pro Loco pagato il 30/11, registrato dal Futsal a dicembre" onChange={e => setModulo(m => ({ ...m, descrizione: e.target.value }))} /></div>
           {modulo.righe.map((r, i) => (
-            <div key={i} style={{ display: "grid", gridTemplateColumns: "120px 1fr 110px 110px 34px", gap: 8, marginBottom: 8, alignItems: "center" }}>
+            <div key={i} className="rett-riga" style={{ display: "grid", gridTemplateColumns: "120px 1fr 110px 110px 34px", gap: 8, marginBottom: 8, alignItems: "center", paddingBottom: 8, borderBottom: "1px dashed var(--rule)" }}>
               <select value={r.ente} onChange={e => setRiga(i, "ente", e.target.value)}>{ENTI.map(e => <option key={e.id} value={e.id}>{e.breve}</option>)}</select>
               <SceltaConto enteId={r.ente} cm={pianoDi(r.ente)} valore={r.codice} onChange={val => setRiga(i, "codice", val)} />
               <input placeholder="Dare" inputMode="decimal" value={r.dare} onChange={e => setRiga(i, "dare", e.target.value)} />
@@ -1461,7 +1572,7 @@ function PageInfragruppo({ arch, onToast }) {
 
         <h3 className="sec">Verifica dei saldi</h3>
         <div className="toolbar" style={{ marginBottom: 10 }}>
-          <input type="month" value={mese} onChange={e => e.target.value && setMese(e.target.value)} style={{ width: 160 }} />
+          <input type="month" value={mese} onChange={e => e.target.value && setMese(e.target.value)} style={{ width: 160, flex: "1 1 140px", maxWidth: 220 }} />
           <Segmenti valore={modo} opzioni={MODI_CE} onChange={setModo} />
           <span className="muted" style={{ fontSize: 12 }}>crediti/debiti a fine {nomeMese(mese)} · ricavi/costi {per.label}</span>
         </div>
@@ -1589,7 +1700,7 @@ function PageStorico({ arch, onToast }) {
   const blocco = (titolo, area, gruppi, conTotale) => (
     <>
       <h3 className="sec">{titolo} <span className="hint">{area === "SP" ? "saldi a fine mese" : "movimenti del singolo mese"}</span></h3>
-      <div className="tbl-wrap">
+      <div className="tbl-wrap" ref={el => { if (el && !el.dataset.scorso) { el.dataset.scorso = "1"; const i = mesi.indexOf(ymOggi); if (el.scrollWidth > el.clientWidth && i > 2) el.scrollLeft = el.scrollWidth; } }}>
         <table className="tbl prospetto storico">
           <thead><tr><th>Voce</th>{mesi.map(m => <th key={m} className="num">{meseBreve(m)}{chiusure[m] ? " ✓" : ""}</th>)}{conTotale && <th className="num">Totale</th>}</tr></thead>
           <tbody>
@@ -1620,9 +1731,11 @@ function PageStorico({ arch, onToast }) {
         <div><h2>Storico</h2><div className="sub">{etichettaPeriodo} mese per mese · ✓ = consolidato del mese salvato</div></div>
         <div className="toolbar">
           <Segmenti valore={tipo} opzioni={[["anno", "Anno solare"], ["stagione", "Stagione set–ago"]]} onChange={cambiaTipo} />
-          <button className="btn sm" onClick={() => setAnno(anno - 1)}>‹</button>
-          <strong style={{ minWidth: 70, textAlign: "center" }}>{tipo === "anno" ? anno : `${anno}-${String(anno + 1).slice(2)}`}</strong>
-          <button className="btn sm" onClick={() => setAnno(anno + 1)}>›</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button className="btn sm" onClick={() => setAnno(anno - 1)}>‹</button>
+            <strong style={{ minWidth: 70, textAlign: "center" }}>{tipo === "anno" ? anno : `${anno}-${String(anno + 1).slice(2)}`}</strong>
+            <button className="btn sm" onClick={() => setAnno(anno + 1)}>›</button>
+          </div>
           <Segmenti valore={vista} opzioni={[["cons", "Gruppo"], ...ENTI.map(e => [e.id, e.breve])]} onChange={setVista} />
         </div>
       </div>
@@ -1641,16 +1754,16 @@ function PageStorico({ arch, onToast }) {
       {Object.keys(chiusure).length === 0 ? <div className="card muted" style={{ fontSize: 13 }}>Nessuno ancora. A fine mese, dalla pagina <strong>Consolidato mensile</strong>, usa “Salva consolidato”: resta una fotografia di com'erano i numeri in quel momento.</div> : (
         <div className="tbl-wrap">
           <table className="tbl">
-            <thead><tr><th>Mese</th><th className="num">Liquidità gruppo</th><th className="num">Patrimonio netto</th><th className="num">Risultato CE</th><th>Periodo CE</th><th>Salvato</th><th></th></tr></thead>
+            <thead><tr><th>Mese</th><th className="num">Liquidità gruppo</th><th className="num solo-desk">Patrimonio netto</th><th className="num">Risultato CE</th><th className="solo-desk">Periodo CE</th><th className="solo-desk">Salvato</th><th></th></tr></thead>
             <tbody>
               {Object.entries(chiusure).filter(([, c]) => c && typeof c === "object").sort((a, b) => b[0].localeCompare(a[0])).map(([m, c]) => (
                 <tr key={m} className="click" onClick={() => setVedi({ ...c, mese: c.mese || m })}>
                   <td style={{ fontWeight: 600, textTransform: "capitalize" }}>{nomeMese(m)}</td>
                   <td className="num"><Num v={(c.liquidita || {}).cons} /></td>
-                  <td className="num"><Num v={(c.pn || {}).cons} segno={-1} /></td>
+                  <td className="num solo-desk"><Num v={(c.pn || {}).cons} segno={-1} /></td>
                   <td className="num"><Num v={(c.risultatoCE || {}).cons} /></td>
-                  <td style={{ fontSize: 12 }}>{c.periodoCE}</td>
-                  <td style={{ fontSize: 12 }} className="muted">{fmtData(String(c.salvatoIl || "").slice(0, 10))}{c.utente ? " · " + c.utente : ""}</td>
+                  <td style={{ fontSize: 12 }} className="solo-desk">{c.periodoCE}</td>
+                  <td style={{ fontSize: 12 }} className="muted solo-desk">{fmtData(String(c.salvatoIl || "").slice(0, 10))}{c.utente ? " · " + c.utente : ""}</td>
                   <td onClick={e => e.stopPropagation()}><button className="btn ghost sm" onClick={() => elimina(m)}>🗑</button></td>
                 </tr>
               ))}
@@ -1700,10 +1813,10 @@ function DettaglioChiusura({ c, onClose }) {
    APP
    ============================================================ */
 const PAGINE = [
-  ["dashboard", "◉", "Dashboard"],
-  ["consolidato", "▤", "Consolidato mensile"],
-  ["infragruppo", "⇄", "Infragruppo"],
-  ["storico", "☰", "Storico"],
+  ["dashboard", "◉", "Dashboard", "Home"],
+  ["consolidato", "▤", "Consolidato mensile", "Mensile"],
+  ["infragruppo", "⇄", "Infragruppo", "Infragruppo"],
+  ["storico", "☰", "Storico", "Storico"],
 ];
 
 function App({ auth }) {
@@ -1732,7 +1845,7 @@ function App({ auth }) {
       <div className="layout">
         <nav className="sidebar">
           <div className="lab">Gruppo</div>
-          {PAGINE.map(([k, ico, l]) => <button key={k} className={"navlink " + (pagina === k ? "active" : "")} onClick={() => setPagina(k)}><span className="ico">{ico}</span>{l}</button>)}
+          {PAGINE.map(([k, ico, l, c]) => <button key={k} className={"navlink " + (pagina === k ? "active" : "")} onClick={() => { setPagina(k); try { window.scrollTo(0, 0); } catch (e) {} }}><span className="ico">{ico}</span><span className="lungo">{l}</span><span className="corto">{c}</span></button>)}
           <div className="foot">v{APP_VERSION} · sola lettura sulle due contabilità</div>
         </nav>
         <main className="main">
