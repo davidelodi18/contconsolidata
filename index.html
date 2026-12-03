@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Consolidato · Futsal + Pro Loco</title>
+<meta name="theme-color" content="#2b3440">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Consolidato">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b3440'/%3E%3Ccircle cx='25' cy='32' r='13' fill='%232d5e3e'/%3E%3Ccircle cx='39' cy='32' r='13' fill='%231f6fb0' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --panel: #ffffff;
+    --panel-2: #fbfaf6;
+    --ink: #1a1a1a;
+    --ink-2: #4a4a4a;
+    --ink-3: #8a8a82;
+    --rule: #e8e6df;
+    --rule-2: #d8d5cc;
+    --brand: #2b3440;
+    --brand-2: #1d242c;
+    --pos: #2d5e3e;
+    --neg: #b54343;
+    --neg-soft: #fbecec;
+    --warn: #9a6512;
+    --warn-soft: #fff4e0;
+    --ok-soft: #e8efe9;
+    --radius: 6px;
+    --radius-lg: 10px;
+    --shadow-sm: 0 1px 2px rgba(20,20,20,0.04), 0 0 0 1px rgba(20,20,20,0.05);
+    --shadow-lg: 0 20px 50px rgba(20,20,20,0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: inherit; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--rule-2); border-radius: var(--radius); background: #fff; color: var(--ink); min-height: 36px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(43,52,64,.12); }
+  input[type=checkbox] { width: auto; min-height: 0; }
+
+  /* layout */
+  .topbar { background: var(--brand); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 20; padding-top: max(12px, env(safe-area-inset-top)); }
+  .topbar h1 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 18px; margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar h1 .sub { color: rgba(255,255,255,.7); font-size: 13px; font-style: italic; margin-left: 10px; }
+  .topbar .conn { display: flex; gap: 6px; flex-wrap: wrap; }
+  .topbar .conn span { font-size: 11px; border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 2px 9px; color: rgba(255,255,255,.9); white-space: nowrap; }
+  .topbar .conn i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .topbar button { background: transparent; color: rgba(255,255,255,.9); border: 1px solid rgba(255,255,255,.32); padding: 5px 10px; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+  .topbar button:hover { background: rgba(255,255,255,.12); }
+  .layout { display: flex; min-height: calc(100vh - 54px); }
+  .sidebar { width: 220px; flex: 0 0 220px; background: var(--panel); border-right: 1px solid var(--rule); padding: 22px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .sidebar .lab { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin: 0 14px 8px; font-weight: 600; }
+  .navlink { background: transparent; border: none; text-align: left; padding: 9px 14px; border-radius: 4px; color: var(--ink-2); font-size: 13.5px; font-weight: 500; display: flex; gap: 10px; align-items: center; }
+  .navlink:hover { background: var(--bg); color: var(--ink); }
+  .navlink.active { background: var(--brand); color: #fff; }
+  .navlink .ico { width: 16px; text-align: center; opacity: .8; }
+  .sidebar .foot { margin-top: auto; padding: 14px; font-size: 11px; color: var(--ink-3); }
+  .main { flex: 1; min-width: 0; padding: 26px 30px 60px; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .page-head h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 26px; margin: 0; letter-spacing: -.01em; }
+  .page-head .sub { color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  h3.sec { font-family: 'Fraunces', serif; font-weight: 500; font-size: 18px; margin: 28px 0 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  h3.sec .hint { font-family: 'Inter', sans-serif; font-size: 12px; color: var(--ink-3); font-weight: 400; }
+
+  /* componenti */
+  .btn { border: 1px solid var(--rule-2); background: #fff; color: var(--ink); padding: 7px 14px; border-radius: var(--radius); font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .btn:hover { border-color: var(--ink-3); }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.primary:hover { background: var(--brand-2); }
+  .btn.danger { color: var(--neg); border-color: #e7c4c4; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn.ghost:hover { background: var(--panel-2); }
+  .btn.sm { padding: 4px 10px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .card { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 18px 20px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 14px 18px; border-top: 3px solid transparent; }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 600; }
+  .kpi .value { font-family: 'Fraunces', serif; font-size: 25px; font-weight: 500; margin-top: 4px; letter-spacing: -.01em; white-space: nowrap; }
+  .kpi .hint { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .kpi.accent { background: var(--brand); color: #fff; }
+  .kpi.accent .label, .kpi.accent .hint { color: rgba(255,255,255,.72); }
+  .neg { color: var(--neg); }
+  .pos { color: var(--pos); }
+  .kpi.accent .neg { color: #ffb3b3; }
+  .muted { color: var(--ink-3); }
+  .liq-group { margin-bottom: 18px; }
+  .liq-group .tit { font-size: 12.5px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .liq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .liq-card { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 12px 14px; border-left: 4px solid var(--rule-2); cursor: pointer; }
+  .liq-card:hover { box-shadow: 0 4px 16px rgba(20,20,20,.08), 0 0 0 1px rgba(20,20,20,.05); }
+  .liq-card .head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; }
+  .liq-card .head span:last-child { color: var(--ink-3); font-weight: 400; font-size: 11px; white-space: nowrap; }
+  .liq-card .saldo { font-family: 'Fraunces', serif; font-size: 21px; margin-top: 4px; }
+  .liq-card .delta { font-size: 11.5px; color: var(--ink-3); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 0; }
+  .pill { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 10px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: #f0d6a8; }
+  .pill.ok { background: var(--ok-soft); color: var(--pos); border-color: #cddccf; }
+  .pill.ko { background: var(--neg-soft); color: var(--neg); border-color: #efcaca; }
+  .tbl-wrap { overflow-x: auto; background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--rule); background: var(--panel-2); white-space: nowrap; }
+  .tbl td { padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl tr.click { cursor: pointer; }
+  .tbl tr.click:hover td { background: var(--panel-2); }
+  .tbl.prospetto td:first-child { min-width: 240px; }
+  .tbl.prospetto tr.sez td { background: var(--bg); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); padding-top: 12px; }
+  .tbl.prospetto tr.macro td { font-weight: 600; }
+  .tbl.prospetto tr.conto td { font-size: 12.5px; color: var(--ink-2); background: #fdfdfb; }
+  .tbl.prospetto tr.conto td:first-child { padding-left: 34px; }
+  .tbl.prospetto tr.subtot td { font-weight: 700; border-bottom: 2px solid var(--rule-2); }
+  .tbl.prospetto tr.grand td { font-weight: 700; background: var(--brand); color: #fff; border-bottom: none; }
+  .tbl.prospetto tr.grand td .neg { color: #ffb3b3; }
+  .tbl.prospetto td.cons { background: rgba(43,52,64,.04); font-weight: 600; }
+  .tbl.prospetto tr.grand td.cons { background: var(--brand-2); }
+  .caret { display: inline-block; width: 16px; color: var(--ink-3); }
+  .n { font-size: 11px; color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+  .seg { display: inline-flex; border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; background: #fff; }
+  .seg button { border: none; background: transparent; padding: 7px 12px; font-size: 12.5px; color: var(--ink-2); border-right: 1px solid var(--rule); white-space: nowrap; }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--brand); color: #fff; }
+  .avviso { border-radius: var(--radius); padding: 10px 14px; font-size: 13px; margin-bottom: 10px; background: var(--warn-soft); color: #6d4710; border: 1px solid #f0d6a8; }
+  .avviso.ko { background: var(--neg-soft); color: #7a2a2a; border-color: #efcaca; }
+  .avviso.info { background: #eef3f8; color: #24425e; border-color: #d3e0ec; }
+  .avviso.ok { background: var(--ok-soft); color: #1f4a2e; border-color: #cddccf; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .empty { padding: 26px; text-align: center; color: var(--ink-3); font-size: 13px; }
+  .chk-list { max-height: 260px; overflow: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: #fff; }
+  .chk-list label { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-size: 12.5px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+  .chk-list label:last-child { border-bottom: none; }
+  .chk-list label.sel { background: #f2f5f8; }
+  .chk-list .cat { margin-left: auto; font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+  .star { color: #c08020; }
+
+  /* modale e toast */
+  .modal-bg { position: fixed; inset: 0; background: rgba(20,20,20,.38); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 50; overflow: auto; }
+  .modal { background: var(--panel); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 760px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--rule); }
+  .modal-head h3 { margin: 0; font-family: 'Fraunces', serif; font-weight: 500; font-size: 18px; }
+  .modal-body { padding: 16px 20px 20px; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 60; box-shadow: var(--shadow-lg); max-width: 90vw; }
+  .toast.error { background: var(--neg); }
+
+  /* login */
+  .login-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--brand); }
+  .login-card { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 30px 30px 26px; width: 100%; max-width: 460px; }
+  .login-card .logo { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; }
+  .login-card .tag { color: var(--ink-3); font-size: 13px; margin-bottom: 20px; }
+  .login-ente { border: 1px solid var(--rule); border-left: 4px solid; border-radius: var(--radius); padding: 12px 14px 4px; margin-bottom: 12px; }
+  .login-ente .t { font-weight: 600; font-size: 13.5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .login-ente .err { color: var(--neg); font-size: 12.5px; margin: -4px 0 10px; }
+  .splash { min-height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--ink-3); }
+
+  @media (max-width: 860px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: auto; flex: none; flex-direction: row; overflow-x: auto; padding: 8px; border-right: none; border-bottom: 1px solid var(--rule); position: sticky; top: 50px; z-index: 15; }
+    .sidebar .lab, .sidebar .foot { display: none; }
+    .navlink { white-space: nowrap; padding: 7px 12px; }
+    .main { padding: 18px 14px 50px; }
+    .topbar { padding: 10px 14px; flex-wrap: wrap; }
+    .topbar h1 .sub { display: none; }
+    .grid2, .row2 { grid-template-columns: 1fr; }
+    .page-head h2 { font-size: 22px; }
+    .kpi .value { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useMemo, useRef, Fragment } = React;
+const APP_VERSION = "1.0.0";
+
+/* ============================================================
+   ENTI DEL GRUPPO
+   Ogni ente ha il suo progetto Firebase (le due app di contabilita').
+   Questa app li LEGGE soltanto: non scrive mai nei loro movimenti.
+   ============================================================ */
+const ENTI = [
+  {
+    id: "futsal",
+    nome: "Futsal Fabbrico ASD",
+    breve: "Futsal",
+    colore: "#2d5e3e",
+    soft: "#e8efe9",
+    esercizio: "stagione",          // 1 settembre - 31 agosto, chiave "2026-27"
+    emailFissa: "torneodelpretefavreg@gmail.com",   // l'app Futsal entra con un solo account: basta la password
+    ammoMap: { 44: 52, 45: 53, 46: 54, 47: 55, 48: 56, 49: 57, 50: 58, 51: 59 },  // come nell'app Futsal
+    config: {
+      apiKey: "AIzaSyAvmaW6rIBEfpim_XJmbQOIlYwInAJQJeU",
+      authDomain: "contfutsal-fad6a.firebaseapp.com",
+      databaseURL: "https://contfutsal-fad6a-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "contfutsal-fad6a",
+      storageBucket: "contfutsal-fad6a.firebasestorage.app",
+      messagingSenderId: "146841375979",
+      appId: "1:146841375979:web:e7a506f9cb1300eccb5aae",
+    },
+  },
+  {
+    id: "proloco",
+    nome: "Pro Loco Fabbrico APS",
+    breve: "Pro Loco",
+    colore: "#1f6fb0",
+    soft: "#e7f0f8",
+    esercizio: "anno",              // anno solare, chiave "2026"
+    emailFissa: null,               // ogni persona ha il suo utente
+    ammoMap: null,
+    config: {
+      apiKey: "AIzaSyB2SMkNp3ZdM-F9PkEs7owimT8JXVyFmzs",
+      authDomain: "contproloco.firebaseapp.com",
+      databaseURL: "https://contproloco-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "contproloco",
+      storageBucket: "contproloco.firebasestorage.app",
+      messagingSenderId: "516701479512",
+      appId: "1:516701479512:web:b7b09f7dad889ce63ca02d",
+    },
+  },
+];
+const ENTE = Object.fromEntries(ENTI.map(e => [e.id, e]));
+
+// I dati propri del consolidato (gruppi infragruppo, rettifiche, chiusure mensili)
+// stanno nel database della Pro Loco, nel nodo "consolidato". I nodi delle due
+// contabilita' (stagioni/...) non vengono mai toccati.
+const ENTE_ARCHIVIO = "proloco";
+const ARCH = "consolidato";
+
+/* ============================================================
+   FIREBASE: un'app per ente, ognuna con il suo accesso
+   ============================================================ */
+const MOCK = window.__CONSOLIDATO_MOCK__ || null;   // solo per i test in locale
+const FB = {};
+ENTI.forEach(e => {
+  if (MOCK) { FB[e.id] = MOCK(e.id); return; }
+  const app = firebase.initializeApp(e.config, e.id);
+  FB[e.id] = { db: app.database(), auth: app.auth(), persistence: firebase.auth.Auth.Persistence };
+});
+const archRef = (p) => FB[ENTE_ARCHIVIO].db.ref(p ? `${ARCH}/${p}` : ARCH);
+
+/* ============================================================
+   DATE, NUMERI, ESERCIZI
+   ============================================================ */
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const MESI_ABBR = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+const pad2 = n => String(n).padStart(2, "0");
+const oggiISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const fineMese = ym => { const [y, m] = ym.split("-").map(Number); return `${ym}-${pad2(new Date(y, m, 0).getDate())}`; };
+const addMesi = (ym, n) => { let [y, m] = ym.split("-").map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return `${y}-${pad2(m)}`; };
+const nomeMese = ym => { const [y, m] = ym.split("-").map(Number); return `${MESI[m - 1]} ${y}`; };
+const meseBreve = ym => { const [y, m] = ym.split("-").map(Number); return `${MESI_ABBR[m - 1]} ${String(y).slice(2)}`; };
+const mesiTra = (da, a) => { const out = []; let x = da.slice(0, 7); const fine = a.slice(0, 7); let g = 0; while (x <= fine && g++ < 60) { out.push(x); x = addMesi(x, 1); } return out; };
+const fmtData = iso => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
+const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const zero = n => Math.abs(Number(n) || 0) < 0.005;
+const fmt = (n, dec = 2) => {
+  const v = Number(n) || 0;
+  const s = Math.abs(v).toFixed(dec).split(".");
+  const neg = v < 0 && !zero(v);
+  return (neg ? "−" : "") + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (dec ? "," + s[1] : "");
+};
+const fmtEuro = n => "€ " + fmt(n);
+const fmtK = n => { const a = Math.abs(n); return a >= 1000 ? (n / 1000).toFixed(a >= 10000 ? 0 : 1).replace(".", ",") + "k" : fmt(n, 0); };
+const numIn = v => { if (v === null || v === undefined || v === "") return 0; const s = String(v).trim().replace(/\s/g, ""); const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s); return isFinite(n) ? n : 0; };
+const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const arr = x => Array.isArray(x) ? x.filter(v => v !== null && v !== undefined) : (x && typeof x === "object" ? Object.values(x) : []);
+
+function chiaveEsercizio(ente, iso) {
+  const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7));
+  if (ente.esercizio === "stagione") { const s = m >= 9 ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; }
+  return String(y);
+}
+function intervalloEsercizio(ente, key) {
+  if (ente.esercizio === "stagione") {
+    const m = String(key || "").match(/^(\d{4})-(\d{2})$/); if (!m) return null;
+    const y = Number(m[1]); return { da: `${y}-09-01`, a: `${y + 1}-08-31` };
+  }
+  const m = String(key || "").match(/^(\d{4})$/); if (!m) return null;
+  return { da: `${m[1]}-01-01`, a: `${m[1]}-12-31` };
+}
+function esercizioPrecedente(ente, key) {
+  const iv = intervalloEsercizio(ente, key); if (!iv) return null;
+  return chiaveEsercizio(ente, `${Number(iv.da.slice(0, 4)) - 1}${iv.da.slice(4)}`);
+}
+const etichettaEsercizio = (ente, key) => (ente.esercizio === "stagione" ? "stagione " : "esercizio ") + key;
+
+/* ============================================================
+   MOTORE CONTABILE (stesse regole delle due app)
+   ============================================================ */
+const CAT_LIQ = "DISP. LIQUIDE";
+const CAT_CE = new Set(["RICAVI", "COSTI", "COSTI/RICAVI", "AMMORTAMENTI"]);
+const CAT_ATT = ["DISP. LIQUIDE", "CREDITI", "IMM. MATERIALI", "IMM. IMMATERIALI"];
+
+function isAperturaMov(m) {
+  return m.apertura === true
+    || String(m.categoria || "").trim().toUpperCase() === "APERTURA"
+    || String(m.descrizione || "").trim().toLowerCase().startsWith("apertura:");
+}
+function areaConto(c) {
+  if (!c) return "SP";
+  const cat = String(c.categoria || "").toUpperCase().trim();
+  return (CAT_CE.has(cat) || c.prospetto === "CE") ? "CE" : "SP";
+}
+// Data del movimento: quella registrata; se manca, il mese dentro l'esercizio.
+function dataMov(m, ente, key) {
+  if (m.data && /^\d{4}-\d{2}-\d{2}/.test(String(m.data))) return String(m.data).slice(0, 10);
+  const iv = intervalloEsercizio(ente, key) || { da: "1900-01-01" };
+  const i = MESI.indexOf(String(m.mese || "").toLowerCase().trim());
+  if (i < 0) return iv.da;
+  let y = Number(iv.da.slice(0, 4));
+  if (ente.esercizio === "stagione" && i < 8) y++;
+  return `${y}-${pad2(i + 1)}-01`;
+}
+// Righe di partita doppia di un movimento: [codice, dare, avere]. Replica generaLibroGiornale delle app.
+function righeMovimento(m, cm, ente) {
+  const imp = Number(m.importo) || 0;
+  const num = x => (x === null || x === undefined || x === "") ? null : Number(x);
+  const pdc = num(m.contoPdC);
+  if (m.scritturaComposta && m.scritturaId) return pdc === null ? [] : [[pdc, Number(m.dare) || 0, Number(m.avere) || 0]];
+  const lc = num(m.contoLiquidita);
+  const liq = lc !== null && cm[lc] ? lc : null;
+  if (m.tipo === "entrata" && pdc) {
+    if (liq === null) {
+      const ctr = m.apertura ? 60 : (m.contoContropartita ? Number(m.contoContropartita) : 0);
+      return [[pdc, imp, 0], [ctr, 0, imp]];
+    }
+    return [[liq, imp, 0], [pdc, 0, imp]];
+  }
+  if (m.tipo === "uscita" && pdc) {
+    if (liq === null) {
+      let ctr;
+      if (m.apertura) ctr = 60;
+      else if (ente.ammoMap && ente.ammoMap[pdc]) ctr = ente.ammoMap[pdc];
+      else ctr = m.contoContropartita ? Number(m.contoContropartita) : 0;
+      return [[ctr, imp, 0], [pdc, 0, imp]];
+    }
+    return [[pdc, imp, 0], [liq, 0, imp]];
+  }
+  if (m.tipo === "giroconto") return [[num(m.contoLiquiditaDest), imp, 0], [lc, 0, imp]];
+  return [];
+}
+function righeSaldiIniziali(si) {
+  const out = []; let tot = 0;
+  Object.entries(si || {}).forEach(([c, v]) => { v = Number(v) || 0; if (!zero(v)) { out.push([Number(c), v > 0 ? v : 0, v < 0 ? -v : 0]); tot += v; } });
+  if (out.length) out.push([60, tot < 0 ? -tot : 0, tot > 0 ? tot : 0]);
+  return out;
+}
+const aggiungi = (bal, cod, d, a) => { const k = Number.isFinite(cod) ? cod : 0; bal[k] = (bal[k] || 0) + d - a; };
+// Saldi (dare - avere) per conto fino alla data indicata (inclusa). Le aperture contano sempre.
+// fino = null: tutti i movimenti dell'esercizio, come fanno le app.
+function saldiAl(st, fino) {
+  const bal = {};
+  righeSaldiIniziali(st.saldiIniziali).forEach(([c, d, a]) => aggiungi(bal, c, d, a));
+  st.movimenti.forEach(m => {
+    if (fino && !m._ap && m._data > fino) return;
+    righeMovimento(m, st.cm, st.ente).forEach(([c, d, a]) => aggiungi(bal, c, d, a));
+  });
+  return bal;
+}
+// Saldi dei soli movimenti del periodo (aperture escluse): serve al conto economico.
+function saldiPeriodo(st, da, a) {
+  const bal = {};
+  st.movimenti.forEach(m => {
+    if (m._ap || m._data < da || m._data > a) return;
+    righeMovimento(m, st.cm, st.ente).forEach(([c, d, av]) => aggiungi(bal, c, d, av));
+  });
+  return bal;
+}
+// Disponibilita' per conto di liquidita' (iniziale, entrate, uscite, saldo)
+function liquiditaConti(st, fino) {
+  const out = {};
+  st.liq.forEach(c => { out[c.codice] = { codice: c.codice, nome: String(c.nome || "").trim(), ini: Number((st.saldiIniziali || {})[c.codice]) || 0, entrate: 0, uscite: 0, n: 0 }; });
+  st.movimenti.forEach(m => {
+    if (fino && !m._ap && m._data > fino) return;
+    righeMovimento(m, st.cm, st.ente).forEach(([c, d, a]) => { const o = out[c]; if (!o) return; o.entrate += d; o.uscite += a; o.n++; });
+  });
+  return Object.values(out).map(o => ({ ...o, saldo: o.ini + o.entrate - o.uscite }));
+}
+
+/* ============================================================
+   ARCHIVIO DATI IN TEMPO REALE
+   Ogni stagione richiesta viene ascoltata in diretta (on "value"):
+   appena qualcuno registra un movimento in una delle due app, qui si aggiorna.
+   ============================================================ */
+const STORE = { stag: {}, prep: {}, ver: 0, subs: new Set(), timer: null };
+function notifica() {
+  if (STORE.timer) return;
+  STORE.timer = setTimeout(() => { STORE.timer = null; STORE.ver++; STORE.subs.forEach(f => f(STORE.ver)); }, 40);
+}
+const PARTI = {
+  conti: v => v ? Object.values(v).filter(c => c && typeof c === "object") : [],
+  movimenti: v => v ? Object.entries(v).filter(([, m]) => m && typeof m === "object").map(([k, m]) => ({ ...m, _id: k })) : [],
+  saldiIniziali: v => (v && typeof v === "object") ? v : {},
+};
+function apriStagione(enteId, key) {
+  if (!key) return;
+  const id = enteId + "|" + key;
+  if (STORE.stag[id]) return;
+  const d = STORE.stag[id] = { enteId, key, conti: null, movimenti: null, saldiIniziali: null, errore: null, v: 0, refs: [] };
+  Object.entries(PARTI).forEach(([p, conv]) => {
+    const ref = FB[enteId].db.ref(`stagioni/${key}/${p}`);
+    d.refs.push(ref);
+    ref.on("value",
+      snap => { d[p] = conv(snap.val()); d.v++; notifica(); },
+      err => { d.errore = (err && err.message) || String(err); if (d[p] === null) d[p] = conv(null); d.v++; notifica(); });
+  });
+}
+function chiudiStagioni() {
+  Object.values(STORE.stag).forEach(d => d.refs.forEach(r => { try { r.off(); } catch (e) {} }));
+  STORE.stag = {}; STORE.prep = {}; notifica();
+}
+function useVersione() {
+  const [v, setV] = useState(STORE.ver);
+  useEffect(() => { STORE.subs.add(setV); return () => { STORE.subs.delete(setV); }; }, []);
+  return v;
+}
+function useStagioni(richieste) {
+  const firma = richieste.map(r => r.join("|")).sort().join(",");
+  useEffect(() => { richieste.forEach(([e, k]) => apriStagione(e, k)); }, [firma]);
+  const v = useVersione();
+  const pronte = richieste.every(([e, k]) => { const s = stagione(e, k); return s && s.pronto; });
+  const errori = [...new Set(richieste.map(([e, k]) => { const d = STORE.stag[e + "|" + k]; return d && d.errore ? `${ENTE[e].breve}: ${d.errore}` : null; }).filter(Boolean))];
+  return { v, pronte, errori };
+}
+// Stagione "pronta all'uso": piano dei conti indicizzato, movimenti filtrati e datati.
+function stagione(enteId, key) {
+  const id = enteId + "|" + key;
+  const d = STORE.stag[id];
+  if (!d) return null;
+  if (d.conti === null || d.movimenti === null || d.saldiIniziali === null) return { pronto: false };
+  const c = STORE.prep[id];
+  if (c && c.v === d.v) return c.dati;
+  const ente = ENTE[enteId];
+  const iv = intervalloEsercizio(ente, key);
+  const cm = {};
+  d.conti.forEach(x => { if (x.codice !== undefined && x.codice !== null && x.codice !== "") cm[Number(x.codice)] = { ...x, codice: Number(x.codice) }; });
+  const liq = Object.values(cm).filter(x => x.categoria === CAT_LIQ).sort((a, b) => a.codice - b.codice);
+  const movimenti = [];
+  d.movimenti.forEach(m => {
+    const data = dataMov(m, ente, key);
+    if (iv && m.data && (data < iv.da || data > iv.a)) return;   // fuori esercizio: come nelle app
+    movimenti.push({ ...m, _data: data, _ap: isAperturaMov(m) });
+  });
+  movimenti.sort((a, b) => a._data.localeCompare(b._data) || String(a.creatoIl || "").localeCompare(String(b.creatoIl || "")));
+  const dati = { pronto: true, enteId, ente, key, iv, cm, liq, liqSet: new Set(liq.map(x => x.codice)), movimenti, saldiIniziali: d.saldiIniziali, vuota: movimenti.length === 0, errore: d.errore };
+  STORE.prep[id] = { v: d.v, dati };
+  return dati;
+}
+// Esercizio da usare a una data: se e' ancora vuoto, si eredita la chiusura del precedente.
+function stagioneEffettiva(enteId, iso, fino) {
+  const ente = ENTE[enteId];
+  const k = chiaveEsercizio(ente, iso);
+  const st = stagione(enteId, k);
+  if (!st || !st.pronto) return null;
+  if (!st.vuota) return { st, fino, ereditata: false };
+  const sp = stagione(enteId, esercizioPrecedente(ente, k));
+  if (!sp || !sp.pronto) return null;
+  if (sp.vuota) return { st, fino, ereditata: false };
+  return { st: sp, fino: null, ereditata: true, chiaveRichiesta: k };
+}
+function richiesteStagioni(dateSP, daCE, aCE) {
+  const out = [];
+  ENTI.forEach(e => {
+    const keys = new Set();
+    dateSP.forEach(iso => { const k = chiaveEsercizio(e, iso); keys.add(k); keys.add(esercizioPrecedente(e, k)); });
+    if (daCE) mesiTra(daCE, aCE).forEach(ym => keys.add(chiaveEsercizio(e, ym + "-15")));
+    keys.forEach(k => k && out.push([e.id, k]));
+  });
+  return out;
+}
+// Piano dei conti di un ente unendo piu' esercizi (il piu' recente vince)
+function pianoConti(enteId, keys) {
+  const cm = {};
+  keys.forEach(k => { const s = stagione(enteId, k); if (s && s.pronto) Object.assign(cm, s.cm); });
+  return cm;
+}
+
+/* ============================================================
+   CONSOLIDAMENTO
+   Valori interni sempre in "dare - avere"; in tabella ogni sezione
+   li mostra col segno naturale (attivo/costi in dare, passivo/ricavi in avere).
+   ============================================================ */
+const SEZ_SP = [
+  { key: "attivo", titolo: "Attivo", segno: 1, macro: [["DISP. LIQUIDE", "Disponibilità liquide"], ["CREDITI", "Crediti"], ["IMM. MATERIALI", "Immobilizzazioni materiali"], ["IMM. IMMATERIALI", "Immobilizzazioni immateriali"]] },
+  { key: "passivo", titolo: "Passivo", segno: -1, macro: [["DEBITI", "Debiti"], ["RETTIFICA ATTIVO", "Fondi ammortamento"]] },
+  { key: "pn", titolo: "Patrimonio netto", segno: -1, macro: [["PN", "Patrimonio netto"], ["_RIS", "Risultato dell'esercizio in corso"], ["_DIFF", "Differenza di consolidamento"]] },
+  { key: "altre", titolo: "Conti transitori e da sistemare", segno: 1, macro: [["CONTO TRANSITORIO", "Conti transitori"], ["_ZERO", "Da assegnare (contropartita mancante)"], ["_IGNOTO", "Conti assenti dal piano dei conti"]] },
+];
+const SEZ_CE = [
+  { key: "ricavi", titolo: "Ricavi", segno: -1, macro: [["RICAVI", "Ricavi"]] },
+  { key: "costi", titolo: "Costi", segno: 1, macro: [["COSTI", "Costi"], ["AMMORTAMENTI", "Ammortamenti"]] },
+  { key: "altre", titolo: "Altri costi e ricavi", segno: -1, macro: [["COSTI/RICAVI", "Costi/ricavi misti"], ["_DIFFCE", "Differenze infragruppo da riconciliare"]] },
+];
+const SPECIALI = {
+  _RIS: { area: "SP", sez: "pn", macro: "_RIS", nome: "Risultato dell'esercizio in corso" },
+  _DIFF: { area: "SP", sez: "pn", macro: "_DIFF", nome: "Differenza da elisione crediti/debiti" },
+  _DIFFCE: { area: "CE", sez: "altre", macro: "_DIFFCE", nome: "Differenza da elisione ricavi/costi" },
+};
+function classifica(c, codice) {
+  if (codice === 0) return { area: "SP", sez: "altre", macro: "_ZERO" };
+  if (!c) return { area: "SP", sez: "altre", macro: "_IGNOTO" };
+  const cat = String(c.categoria || "").toUpperCase().trim();
+  if (areaConto(c) === "CE") {
+    if (cat === "RICAVI") return { area: "CE", sez: "ricavi", macro: "RICAVI" };
+    if (cat === "COSTI" || cat === "AMMORTAMENTI") return { area: "CE", sez: "costi", macro: cat };
+    return { area: "CE", sez: "altre", macro: cat || "ALTRO" };
+  }
+  if (CAT_ATT.includes(cat)) return { area: "SP", sez: "attivo", macro: cat };
+  if (cat === "DEBITI" || cat === "RETTIFICA ATTIVO") return { area: "SP", sez: "passivo", macro: cat };
+  if (cat === "PN") return { area: "SP", sez: "pn", macro: "PN" };
+  return { area: "SP", sez: "altre", macro: cat || "SENZA CATEGORIA" };
+}
+const contiGruppo = (g, enteId) => arr(g.conti && g.conti[enteId]).map(Number).filter(Number.isFinite);
+const totRiga = r => ({ v: { ...r.v }, elim: r.elim, rett: r.rett, cons: ENTI.reduce((s, e) => s + r.v[e.id], 0) + r.elim + r.rett });
+function totali(righe) {
+  const t = { v: {}, elim: 0, rett: 0, cons: 0 };
+  ENTI.forEach(e => t.v[e.id] = 0);
+  righe.forEach(r => { const x = r.tot || totRiga(r); ENTI.forEach(e => t.v[e.id] += x.v[e.id]); t.elim += x.elim; t.rett += x.rett; t.cons += x.cons; });
+  return t;
+}
+function periodoCE(mese, modo) {
+  const fine = fineMese(mese);
+  const y = Number(mese.slice(0, 4)), m = Number(mese.slice(5, 7));
+  if (modo === "anno") return { da: `${y}-01-01`, a: fine, label: `gennaio – ${MESI[m - 1]} ${y}` };
+  if (modo === "stagione") { const s = m >= 9 ? y : y - 1; return { da: `${s}-09-01`, a: fine, label: `settembre ${s} – ${MESI[m - 1]} ${y}` }; }
+  return { da: `${mese}-01`, a: fine, label: nomeMese(mese) };
+}
+// fineSP: data della situazione patrimoniale (null = situazione attuale, tutti i movimenti registrati)
+// daCE/aCE: periodo del conto economico (null = niente conto economico)
+function calcolaConsolidato({ fineSP, daCE, aCE, gruppi, rettifiche }) {
+  const rifSP = fineSP || oggiISO();
+  const enti = {};
+  for (const e of ENTI) {
+    const eff = stagioneEffettiva(e.id, rifSP, fineSP);
+    if (!eff) return { pronto: false };
+    const cm = {};
+    const ceBal = {};
+    const ceKeys = [];
+    if (daCE) {
+      const ks = [...new Set(mesiTra(daCE, aCE).map(ym => chiaveEsercizio(e, ym + "-15")))];
+      for (const k of ks) {
+        const s = stagione(e.id, k);
+        if (!s || !s.pronto) return { pronto: false };
+        if (s.vuota) continue;
+        ceKeys.push(k);
+        Object.assign(cm, s.cm);
+        Object.entries(saldiPeriodo(s, daCE, aCE)).forEach(([c, v]) => { ceBal[c] = (ceBal[c] || 0) + v; });
+      }
+    }
+    Object.assign(cm, eff.st.cm);
+    enti[e.id] = { st: eff.st, ereditata: eff.ereditata, chiaveRichiesta: eff.chiaveRichiesta, spBal: saldiAl(eff.st, eff.fino), ceBal, cm, ceKeys };
+  }
+
+  const righe = new Map();
+  const riga = (enteId, codice) => {
+    const id = enteId + "|" + codice;
+    let r = righe.get(id);
+    if (!r) {
+      let base;
+      if (enteId === "*") base = { ...SPECIALI[codice] };
+      else {
+        const c = enti[enteId].cm[codice];
+        base = { ...classifica(c, codice), nome: c ? String(c.nome || "").trim() : (codice === 0 ? "⚠ DA ASSEGNARE" : `Conto ${codice}`), categoria: c ? c.categoria : "" };
+      }
+      r = { id, ente: enteId, codice, ...base, v: {}, elim: 0, rett: 0 };
+      ENTI.forEach(x => r.v[x.id] = 0);
+      righe.set(id, r);
+    }
+    return r;
+  };
+
+  ENTI.forEach(e => {
+    const E = enti[e.id];
+    Object.entries(E.spBal).forEach(([k, v]) => {
+      if (zero(v)) return;
+      const cod = Number(k); const c = E.cm[cod];
+      if (c && areaConto(c) === "CE") { riga("*", "_RIS").v[e.id] += v; return; }
+      riga(e.id, cod).v[e.id] += v;
+    });
+    Object.entries(E.ceBal).forEach(([k, v]) => {
+      if (zero(v)) return;
+      const cod = Number(k); const c = E.cm[cod];
+      if (!c || areaConto(c) !== "CE") return;
+      riga(e.id, cod).v[e.id] += v;
+    });
+  });
+
+  // Elisioni infragruppo: per ogni gruppo si tolgono i saldi dei conti abbinati.
+  // Se i due lati non si compensano, la differenza resta visibile in una riga a parte.
+  const riconc = [];
+  const usati = new Set();
+  (gruppi || []).forEach(g => {
+    const area = g.tipo === "CE" ? "CE" : "SP";
+    if (area === "CE" && !daCE) return;
+    const tot = {}; const dettaglio = [];
+    ENTI.forEach(e => {
+      tot[e.id] = 0;
+      const E = enti[e.id];
+      const bal = area === "SP" ? E.spBal : E.ceBal;
+      contiGruppo(g, e.id).forEach(cod => {
+        const chiave = e.id + "|" + cod;
+        if (usati.has(chiave)) return;
+        usati.add(chiave);
+        const c = E.cm[cod];
+        if (!c || areaConto(c) !== area) return;
+        const v = bal[cod] || 0;
+        dettaglio.push({ ente: e.id, codice: cod, nome: String(c.nome || "").trim(), v });
+        if (zero(v)) return;
+        riga(e.id, cod).elim -= v;
+        tot[e.id] += v;
+      });
+    });
+    const diff = ENTI.reduce((s, e) => s + tot[e.id], 0);
+    if (!zero(diff)) riga("*", area === "SP" ? "_DIFF" : "_DIFFCE").elim += diff;
+    riconc.push({ id: g.id, nome: g.nome, tipo: area, tot, diff: r2(diff), dettaglio });
+  });
+
+  // Rettifiche manuali del mese
+  const scritte = [];
+  (rettifiche || []).forEach(rt => arr(rt.righe).forEach(rg => {
+    const E = enti[rg.ente]; if (!E) return;
+    const cod = Number(rg.codice); const v = numIn(rg.dare) - numIn(rg.avere);
+    if (!Number.isFinite(cod) || zero(v)) return;
+    const c = E.cm[cod];
+    if (c && areaConto(c) === "CE") { if (daCE) riga(rg.ente, cod).rett += v; riga("*", "_RIS").rett += v; }
+    else riga(rg.ente, cod).rett += v;
+    scritte.push(rg);
+  }));
+
+  const ordinaRighe = (a, b) => {
+    const ia = a.ente === "*" ? 99 : ENTI.findIndex(e => e.id === a.ente);
+    const ib = b.ente === "*" ? 99 : ENTI.findIndex(e => e.id === b.ente);
+    return ia - ib || (Number(a.codice) || 0) - (Number(b.codice) || 0);
+  };
+  const costruisci = (area, SEZ) => SEZ.map(sz => {
+    const mm = new Map(sz.macro.map(([k, l]) => [k, { key: k, label: l, righe: [] }]));
+    righe.forEach(r => {
+      if (r.area !== area || r.sez !== sz.key) return;
+      if (!mm.has(r.macro)) mm.set(r.macro, { key: r.macro, label: r.macro.charAt(0) + r.macro.slice(1).toLowerCase(), righe: [] });
+      mm.get(r.macro).righe.push(r);
+    });
+    const macro = [...mm.values()].filter(m => m.righe.length).map(m => {
+      m.righe.sort(ordinaRighe);
+      m.righe.forEach(r => { r.tot = totRiga(r); });
+      m.righe = m.righe.filter(r => !(zero(r.tot.cons) && ENTI.every(e => zero(r.v[e.id])) && zero(r.elim) && zero(r.rett)));
+      m.tot = totali(m.righe);
+      return m;
+    }).filter(m => m.righe.length);
+    return { ...sz, macro, tot: totali(macro.flatMap(m => m.righe)) };
+  });
+  const sp = costruisci("SP", SEZ_SP);
+  const ce = daCE ? costruisci("CE", SEZ_CE) : [];
+  const sez = (lista, k) => (lista.find(s => s.key === k) || { tot: totali([]) }).tot;
+  const quadratura = totali(sp.map(s => ({ tot: s.tot })));          // dare - avere di tutto lo SP: deve fare zero
+  const risultatoCE = (() => { const t = totali(ce.map(s => ({ tot: s.tot }))); const neg = x => -x; return { v: Object.fromEntries(ENTI.map(e => [e.id, neg(t.v[e.id])])), elim: -t.elim, rett: -t.rett, cons: -t.cons }; })();
+  const liq = sp.find(s => s.key === "attivo")?.macro.find(m => m.key === CAT_LIQ)?.tot || totali([]);
+  const attivo = sez(sp, "attivo"), passivo = sez(sp, "passivo"), pn = sez(sp, "pn"), altre = sez(sp, "altre");
+
+  const avvisi = [];
+  ENTI.forEach(e => { const E = enti[e.id]; if (E.ereditata) avvisi.push({ tipo: "info", testo: `${e.breve}: ${etichettaEsercizio(e, E.chiaveRichiesta)} ancora senza movimenti, uso la chiusura di ${etichettaEsercizio(e, E.st.key)}.` }); });
+  if (righe.has("futsal|0") || righe.has("proloco|0")) avvisi.push({ tipo: "warn", testo: "Ci sono scritture senza contropartita (conto 0 \"DA ASSEGNARE\"): sistemale nell'app dell'ente, finché restano lo stato patrimoniale non è pulito." });
+  ENTI.forEach(e => { if (!zero(quadratura.v[e.id])) avvisi.push({ tipo: "ko", testo: `${e.breve}: lo stato patrimoniale non quadra di ${fmtEuro(Math.abs(quadratura.v[e.id]))}.` }); });
+  riconc.filter(g => !zero(g.diff)).forEach(g => avvisi.push({ tipo: "warn", testo: `Infragruppo "${g.nome || "senza nome"}": i due lati non si compensano, differenza ${fmtEuro(Math.abs(g.diff))}.` }));
+
+  return {
+    pronto: true, enti, sp, ce, riconc, quadratura, risultatoCE, liq, attivo, passivo, pn, altre, avvisi,
+    rettificheApplicate: scritte.length,
+  };
+}
+
+/* ============================================================
+   DATI DEL CONSOLIDATO (infragruppo, rettifiche, chiusure)
+   ============================================================ */
+function normGruppi(v) {
+  return Object.entries(v || {}).filter(([, g]) => g && typeof g === "object").map(([id, g]) => ({
+    id, nome: String(g.nome || ""), tipo: g.tipo === "CE" ? "CE" : "SP", nota: g.nota || "",
+    conti: Object.fromEntries(ENTI.map(e => [e.id, arr(g.conti && g.conti[e.id]).map(Number).filter(Number.isFinite)])),
+    creatoIl: g.creatoIl || "",
+  })).sort((a, b) => a.tipo.localeCompare(b.tipo) || a.nome.localeCompare(b.nome));
+}
+function useArchivio() {
+  const [a, setA] = useState({ pronto: false, gruppi: [], rettifiche: {}, chiusure: {}, errore: null });
+  useEffect(() => {
+    const ref = archRef();
+    const cb = ref.on("value",
+      s => { const v = s.val() || {}; setA({ pronto: true, gruppi: normGruppi(v.infragruppo), rettifiche: v.rettifiche || {}, chiusure: v.chiusure || {}, errore: null }); },
+      e => setA(x => ({ ...x, pronto: true, errore: (e && e.message) || String(e) })));
+    return () => ref.off("value", cb);
+  }, []);
+  return a;
+}
+const rettificheMese = (arch, ym) => Object.entries((arch.rettifiche || {})[ym] || {}).filter(([, r]) => r && typeof r === "object")
+  .map(([id, r]) => ({ id, ...r, righe: arr(r.righe) })).sort((a, b) => String(a.creatoIl || "").localeCompare(String(b.creatoIl || "")));
+const contiInfragruppo = (gruppi, enteId) => new Set((gruppi || []).flatMap(g => contiGruppo(g, enteId)));
+
+/* ============================================================
+   COMPONENTI DI BASE
+   ============================================================ */
+function Toast({ t }) { return t ? <div className={"toast " + (t.tipo || "")}>{t.msg}</div> : null; }
+function useToast() {
+  const [t, setT] = useState(null);
+  const timer = useRef(null);
+  const show = (msg, tipo) => { setT({ msg, tipo }); clearTimeout(timer.current); timer.current = setTimeout(() => setT(null), 3200); };
+  return [t, show];
+}
+function PillEnte({ id }) {
+  if (id === "*") return <span className="pill" style={{ background: "#eceef1", borderColor: "#d6dae0" }}>Gruppo</span>;
+  const e = ENTE[id];
+  return <span className="pill" style={{ background: e.soft, color: e.colore, borderColor: "transparent" }}>{e.breve}</span>;
+}
+function Avvisi({ lista }) {
+  if (!lista || !lista.length) return null;
+  return <div style={{ marginBottom: 14 }}>{lista.map((a, i) => <div key={i} className={"avviso " + (a.tipo === "warn" ? "" : a.tipo)}>{a.testo}</div>)}</div>;
+}
+function Caricamento({ errori }) {
+  return (
+    <div className="card" style={{ marginTop: 10 }}>
+      {errori && errori.length
+        ? errori.map((e, i) => <div key={i} className="avviso ko">Non riesco a leggere i dati — {e}. Se è un problema di permessi, controlla che il tuo utente sia attivo nell'app di quell'ente.</div>)
+        : <div className="empty">Carico i dati delle due contabilità…</div>}
+    </div>
+  );
+}
+function Modal({ titolo, onClose, children, larghezza }) {
+  useEffect(() => { const k = e => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal" style={{ maxWidth: larghezza || 760 }} onClick={e => e.stopPropagation()}>
+        <div className="modal-head"><h3>{titolo}</h3><button className="btn ghost sm" onClick={onClose}>✕</button></div>
+        <div className="modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+function Segmenti({ valore, opzioni, onChange }) {
+  return <div className="seg">{opzioni.map(([k, l]) => <button key={k} className={valore === k ? "on" : ""} onClick={() => onChange(k)}>{l}</button>)}</div>;
+}
+const Num = ({ v, segno = 1, vuotoSeZero, forte }) => {
+  const x = (Number(v) || 0) * segno;
+  if (vuotoSeZero && zero(x)) return <span className="muted">—</span>;
+  return <span className={zero(x) ? "" : (x < 0 ? "neg" : "")} style={forte ? { fontWeight: 700 } : null}>{fmt(x)}</span>;
+};
+
+/* Grafico liquidita' fine mese: barre per ente + linea del gruppo */
+function GraficoLiquidita({ mesi, serie }) {
+  const ref = useRef(null);
+  const chart = useRef(null);
+  const firma = JSON.stringify([mesi, serie]);
+  useEffect(() => {
+    if (!window.Chart || !ref.current) return;
+    if (chart.current) chart.current.destroy();
+    const tot = mesi.map((_, i) => r2(ENTI.reduce((s, e) => s + (serie[e.id][i] || 0), 0)));
+    chart.current = new window.Chart(ref.current, {
+      type: "bar",
+      data: {
+        labels: mesi.map(meseBreve),
+        datasets: [
+          ...ENTI.map(e => ({ type: "bar", label: e.breve, data: serie[e.id].map(r2), backgroundColor: e.colore + "cc", stack: "enti", borderRadius: 3, order: 2 })),
+          { type: "line", label: "Gruppo", data: tot, borderColor: "#2b3440", backgroundColor: "#2b3440", borderWidth: 2, pointRadius: 3, tension: .25, stack: "tot", order: 1 },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 12 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: € ${fmt(c.parsed.y)}` } } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { callback: v => fmtK(v) }, grid: { color: "#eeece6" } } },
+      },
+    });
+    return () => { if (chart.current) { chart.current.destroy(); chart.current = null; } };
+  }, [firma]);
+  if (!window.Chart) return <div className="empty">Grafico non disponibile (Chart.js non caricato)</div>;
+  return <div style={{ height: 270 }}><canvas ref={ref} /></div>;
+}
+
+/* Tabella SP / CE consolidata con apertura delle macro voci */
+function TabellaProspetto({ sezioni, piede }) {
+  const [aperti, setAperti] = useState({});
+  const nCol = ENTI.length + 4;
+  const celle = (t, segno, soloEnte) => (<>
+    {ENTI.map(e => <td key={e.id} className="num">{soloEnte && soloEnte !== "*" && soloEnte !== e.id ? "" : <Num v={t.v[e.id]} segno={segno} />}</td>)}
+    <td className="num"><Num v={t.elim} segno={segno} vuotoSeZero /></td>
+    <td className="num"><Num v={t.rett} segno={segno} vuotoSeZero /></td>
+    <td className="num cons"><Num v={t.cons} segno={segno} /></td>
+  </>);
+  return (
+    <div className="tbl-wrap">
+      <table className="tbl prospetto">
+        <thead>
+          <tr>
+            <th>Voce</th>
+            {ENTI.map(e => <th key={e.id} className="num"><span className="dot" style={{ background: e.colore }} /> {e.breve}</th>)}
+            <th className="num">Elisioni</th>
+            <th className="num">Rettifiche</th>
+            <th className="num">Consolidato</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sezioni.map(sz => (
+            <Fragment key={sz.key}>
+              <tr className="sez"><td colSpan={nCol}>{sz.titolo}</td></tr>
+              {sz.macro.length === 0 && <tr><td colSpan={nCol} className="muted" style={{ fontSize: 12.5 }}>Nessun saldo</td></tr>}
+              {sz.macro.map(m => {
+                const k = sz.key + "|" + m.key; const open = !!aperti[k];
+                return (
+                  <Fragment key={k}>
+                    <tr className="macro click" onClick={() => setAperti(a => ({ ...a, [k]: !a[k] }))}>
+                      <td><span className="caret">{open ? "▾" : "▸"}</span>{m.label}<span className="n">{m.righe.length}</span></td>
+                      {celle(m.tot, sz.segno)}
+                    </tr>
+                    {open && m.righe.map(r => (
+                      <tr key={r.id} className="conto">
+                        <td><PillEnte id={r.ente} /> {r.ente === "*" ? r.nome : <>{r.codice} · {r.nome}</>}</td>
+                        {celle(r.tot, sz.segno, r.ente)}
+                      </tr>
+                    ))}
+                  </Fragment>
+                );
+              })}
+              {sz.macro.length > 0 && <tr className="subtot"><td>Totale {sz.titolo.toLowerCase()}</td>{celle(sz.tot, sz.segno)}</tr>}
+            </Fragment>
+          ))}
+          {piede && piede(celle)}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* ============================================================
+   LOGIN: un accesso per ciascuna contabilita'
+   ============================================================ */
+const ERRORI_AUTH = {
+  "auth/invalid-email": "L'indirizzo email non è valido.",
+  "auth/user-disabled": "Questo utente è stato disattivato.",
+  "auth/user-not-found": "Email o password non corrette.",
+  "auth/wrong-password": "Email o password non corrette.",
+  "auth/invalid-credential": "Email o password non corrette.",
+  "auth/invalid-login-credentials": "Email o password non corrette.",
+  "auth/too-many-requests": "Troppi tentativi: riprova tra qualche minuto.",
+  "auth/network-request-failed": "Connessione assente: controlla la rete.",
+};
+const testoErrore = e => ERRORI_AUTH[e && e.code] || (e && e.message) || "Accesso non riuscito.";
+const LS_EMAIL = "consolidato:emailProloco";
+
+function Login({ auth }) {
+  const [cred, setCred] = useState(() => {
+    let em = ""; try { em = localStorage.getItem(LS_EMAIL) || ""; } catch (e) {}
+    return { futsal: { email: ENTE.futsal.emailFissa || "", pw: "" }, proloco: { email: ENTE.proloco.emailFissa || em, pw: "" } };
+  });
+  const [ricorda, setRicorda] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState({});
+  const set = (id, k, v) => setCred(c => ({ ...c, [id]: { ...c[id], [k]: v } }));
+  const entra = async ev => {
+    ev.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    const nuovi = {};
+    await Promise.all(ENTI.map(async e => {
+      if (auth[e.id]) return;
+      const c = cred[e.id];
+      if (!c.email || !c.pw) { nuovi[e.id] = "Inserisci " + (e.emailFissa ? "la password." : "email e password."); return; }
+      try {
+        const A = FB[e.id];
+        if (A.persistence) await A.auth.setPersistence(ricorda ? A.persistence.LOCAL : A.persistence.SESSION);
+        await A.auth.signInWithEmailAndPassword(c.email.trim(), c.pw);
+      } catch (x) { nuovi[e.id] = testoErrore(x); }
+    }));
+    try { if (!ENTE.proloco.emailFissa) localStorage.setItem(LS_EMAIL, cred.proloco.email.trim()); } catch (e) {}
+    setErr(nuovi); setBusy(false);
+  };
+  return (
+    <div className="login-shell">
+      <form className="login-card" onSubmit={entra}>
+        <div className="logo">Consolidato</div>
+        <div className="tag">Futsal Fabbrico ASD + Pro Loco Fabbrico APS · servono gli accessi a tutte e due le contabilità</div>
+        {ENTI.map(e => (
+          <div key={e.id} className="login-ente" style={{ borderLeftColor: e.colore }}>
+            <div className="t"><span>{e.nome}</span>{auth[e.id] ? <span className="pill ok">✓ connesso</span> : null}</div>
+            {!auth[e.id] && (<>
+              {err[e.id] && <div className="err">{err[e.id]}</div>}
+              {!e.emailFissa && <div className="field"><label>Email</label><input type="email" autoComplete="username" value={cred[e.id].email} onChange={x => set(e.id, "email", x.target.value)} /></div>}
+              <div className="field"><label>Password {e.emailFissa ? "dell'app " + e.breve : ""}</label><input type="password" autoComplete="current-password" value={cred[e.id].pw} onChange={x => set(e.id, "pw", x.target.value)} /></div>
+            </>)}
+            {auth[e.id] && <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>{auth[e.id].email}</div>}
+          </div>
+        ))}
+        <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5, color: "var(--ink-2)", margin: "4px 0 16px" }}>
+          <input type="checkbox" checked={ricorda} onChange={x => setRicorda(x.target.checked)} /> Resta connesso su questo dispositivo
+        </label>
+        <button className="btn primary" style={{ width: "100%", padding: "10px" }} disabled={busy}>{busy ? "Accesso…" : "Entra"}</button>
+      </form>
+    </div>
+  );
+}
+
+/* ============================================================
+   PAGINA: DASHBOARD (liquidita' in tempo reale)
+   ============================================================ */
+function PageDashboard({ arch }) {
+  const oggi = oggiISO();
+  const ym = oggi.slice(0, 7);
+  const mesi = useMemo(() => Array.from({ length: 12 }, (_, i) => addMesi(ym, i - 11)), [ym]);
+  const richieste = useMemo(() => richiesteStagioni([oggi, ...mesi.map(fineMese)], null, null), [oggi, mesi]);
+  const { v, pronte, errori } = useStagioni(richieste);
+  const [drill, setDrill] = useState(null);
+
+  const dati = useMemo(() => {
+    if (!pronte) return null;
+    const perEnte = {};
+    for (const e of ENTI) {
+      const eff = stagioneEffettiva(e.id, oggi, null);
+      if (!eff) return null;
+      const conti = liquiditaConti(eff.st, null);
+      const infra = contiInfragruppo(arch.gruppi, e.id);
+      let inc = 0, pag = 0, incI = 0, pagI = 0;
+      const cassa = [];
+      eff.st.movimenti.forEach(m => {
+        if (m._ap || m.nonMonetario) return;
+        if (!(m.tipo === "entrata" || m.tipo === "uscita")) return;
+        if (!eff.st.liqSet.has(Number(m.contoLiquidita))) return;
+        const isInfra = infra.has(Number(m.contoPdC));
+        cassa.push({ ...m, _ente: e.id, _infra: isInfra });
+        if (m._data.slice(0, 7) !== ym) return;
+        const imp = Number(m.importo) || 0;
+        if (m.tipo === "entrata") { if (isInfra) incI += imp; else inc += imp; } else { if (isInfra) pagI += imp; else pag += imp; }
+      });
+      perEnte[e.id] = { eff, conti, tot: conti.reduce((s, c) => s + c.saldo, 0), inc, pag, incI, pagI, cassa };
+    }
+    const serie = {};
+    ENTI.forEach(e => {
+      serie[e.id] = mesi.map(m => {
+        const f = m === ym ? null : fineMese(m);
+        const eff = stagioneEffettiva(e.id, f || oggi, f);
+        if (!eff) return 0;
+        return liquiditaConti(eff.st, eff.fino).reduce((s, c) => s + c.saldo, 0);
+      });
+    });
+    const posizione = calcolaConsolidato({ fineSP: null, daCE: null, aCE: null, gruppi: arch.gruppi, rettifiche: [] });
+    const ultimi = ENTI.flatMap(e => perEnte[e.id].cassa).sort((a, b) => b._data.localeCompare(a._data) || String(b.creatoIl || "").localeCompare(String(a.creatoIl || ""))).slice(0, 14);
+    return { perEnte, serie, posizione, ultimi };
+  }, [v, pronte, arch.gruppi, oggi]);
+
+  if (!dati) return (<><HeadDashboard /><Caricamento errori={errori} /></>);
+  const totGruppo = ENTI.reduce((s, e) => s + dati.perEnte[e.id].tot, 0);
+  const inc = ENTI.reduce((s, e) => s + dati.perEnte[e.id].inc, 0);
+  const pag = ENTI.reduce((s, e) => s + dati.perEnte[e.id].pag, 0);
+  const infraEsclusi = ENTI.reduce((s, e) => s + dati.perEnte[e.id].incI + dati.perEnte[e.id].pagI, 0);
+  const P = dati.posizione;
+  const voce = (k) => { const a = P.sp.find(s => s.key === (k === "DEBITI" ? "passivo" : "attivo")); const m = a && a.macro.find(x => x.key === k); return m ? m.tot : totali([]); };
+  const liqT = voce(CAT_LIQ), credT = voce("CREDITI"), debT = voce("DEBITI");
+  const netto = col => (col(liqT) + col(credT) + col(debT));  // debiti sono gia' in avere (negativi)
+
+  return (
+    <div>
+      <HeadDashboard />
+      <div className="kpi-grid">
+        <div className="kpi accent">
+          <div className="label">Liquidità del gruppo</div>
+          <div className="value"><span className={totGruppo < 0 ? "neg" : ""}>{fmtEuro(totGruppo)}</span></div>
+          <div className="hint">Futsal + Pro Loco, tutti i conti</div>
+        </div>
+        {ENTI.map(e => {
+          const d = dati.perEnte[e.id];
+          return (
+            <div key={e.id} className="kpi" style={{ borderTopColor: e.colore }}>
+              <div className="label">{e.breve}</div>
+              <div className={"value " + (d.tot < 0 ? "neg" : "")}>{fmtEuro(d.tot)}</div>
+              <div className="hint">{etichettaEsercizio(e, d.eff.st.key)}{d.eff.ereditata ? " · saldi ereditati" : ""}</div>
+            </div>
+          );
+        })}
+        <div className="kpi">
+          <div className="label">Incassi − pagamenti di {MESI[Number(ym.slice(5)) - 1]}</div>
+          <div className={"value " + (inc - pag < 0 ? "neg" : "pos")}>{fmtEuro(inc - pag)}</div>
+          <div className="hint">+{fmt(inc)} · −{fmt(pag)}{!zero(infraEsclusi) ? ` · esclusi ${fmt(infraEsclusi)} tra i due enti` : ""}</div>
+        </div>
+      </div>
+
+      <h3 className="sec">Disponibilità per conto <span className="hint">clicca un conto per vedere i movimenti · si aggiorna da solo quando registri nelle app</span></h3>
+      {ENTI.map(e => {
+        const d = dati.perEnte[e.id];
+        return (
+          <div key={e.id} className="liq-group">
+            <div className="tit"><span className="dot" style={{ background: e.colore }} /> {e.nome} <span className="muted" style={{ fontWeight: 400 }}>· {fmtEuro(d.tot)}</span></div>
+            {d.conti.length === 0
+              ? <div className="card muted" style={{ fontSize: 13 }}>Nessun conto di liquidità nel piano dei conti.</div>
+              : <div className="liq-grid">{d.conti.map(c => (
+                  <div key={c.codice} className="liq-card" style={{ borderLeftColor: e.colore }} onClick={() => setDrill({ ente: e.id, conto: c })}>
+                    <div className="head"><span>{c.nome}</span><span>{c.n} mov.</span></div>
+                    <div className={"saldo " + (c.saldo < 0 ? "neg" : "")}>{fmtEuro(c.saldo)}</div>
+                    <div className="delta">Iniziale {fmt(c.ini)} · <span className="pos">+{fmt(c.entrate)}</span> · <span className="neg">−{fmt(c.uscite)}</span></div>
+                  </div>
+                ))}</div>}
+          </div>
+        );
+      })}
+
+      <div className="grid2" style={{ marginTop: 8 }}>
+        <div>
+          <h3 className="sec">Liquidità a fine mese <span className="hint">ultimi 12 mesi</span></h3>
+          <div className="card"><GraficoLiquidita mesi={mesi} serie={dati.serie} /></div>
+        </div>
+        <div>
+          <h3 className="sec">Posizione a oggi <span className="hint">crediti e debiti tra i due enti elisi</span></h3>
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead><tr><th></th>{ENTI.map(e => <th key={e.id} className="num">{e.breve}</th>)}<th className="num">Elisioni</th><th className="num">Gruppo</th></tr></thead>
+              <tbody>
+                {[["Liquidità", liqT, 1], ["Crediti", credT, 1], ["Debiti", debT, -1]].map(([l, t, s]) => (
+                  <tr key={l}><td>{l}</td>{ENTI.map(e => <td key={e.id} className="num"><Num v={t.v[e.id]} segno={s} /></td>)}<td className="num"><Num v={t.elim} segno={s} vuotoSeZero /></td><td className="num" style={{ fontWeight: 600 }}><Num v={t.cons} segno={s} /></td></tr>
+                ))}
+                <tr style={{ fontWeight: 700, background: "var(--panel-2)" }}>
+                  <td>Posizione netta</td>
+                  {ENTI.map(e => <td key={e.id} className="num"><Num v={netto(t => t.v[e.id])} /></td>)}
+                  <td className="num"><Num v={netto(t => t.elim)} vuotoSeZero /></td>
+                  <td className="num"><Num v={netto(t => t.cons)} forte /></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Liquidità + crediti − debiti. Le immobilizzazioni e il patrimonio netto sono nel consolidato mensile.</div>
+        </div>
+      </div>
+
+      <h3 className="sec">Ultimi movimenti di cassa</h3>
+      <div className="tbl-wrap">
+        <table className="tbl">
+          <thead><tr><th style={{ width: 92 }}>Data</th><th style={{ width: 80 }}>Ente</th><th>Descrizione</th><th>Conto</th><th className="num">Importo</th></tr></thead>
+          <tbody>
+            {dati.ultimi.length === 0 && <tr><td colSpan={5} className="empty">Nessun movimento</td></tr>}
+            {dati.ultimi.map(m => {
+              const st = dati.perEnte[m._ente].eff.st;
+              const segno = m.tipo === "entrata" ? 1 : -1;
+              return (
+                <tr key={m._ente + m._id}>
+                  <td>{fmtData(m._data)}</td>
+                  <td><PillEnte id={m._ente} /></td>
+                  <td>{m.descrizione || <span className="muted">(senza descrizione)</span>} {m._infra && <span className="pill warn">infragruppo</span>}</td>
+                  <td style={{ fontSize: 12 }}>{String((st.cm[Number(m.contoPdC)] || {}).nome || "—").trim()} <span className="muted">· {String((st.cm[Number(m.contoLiquidita)] || {}).nome || "").trim()}</span></td>
+                  <td className={"num " + (segno > 0 ? "pos" : "neg")}>{segno > 0 ? "+" : "−"}{fmt(m.importo)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {drill && <DrillConto ente={drill.ente} conto={drill.conto} st={dati.perEnte[drill.ente].eff.st} onClose={() => setDrill(null)} />}
+    </div>
+  );
+}
+function HeadDashboard() {
+  return (
+    <div className="page-head">
+      <div><h2>Dashboard</h2><div className="sub">Come siamo messi adesso, Futsal e Pro Loco insieme</div></div>
+    </div>
+  );
+}
+function DrillConto({ ente, conto, st, onClose }) {
+  const righe = useMemo(() => {
+    const out = [];
+    st.movimenti.forEach(m => {
+      const rr = righeMovimento(m, st.cm, st.ente);
+      rr.forEach(([c, d, a]) => {
+        if (c !== conto.codice) return;
+        const altri = rr.filter(x => x[0] !== c).map(x => String((st.cm[x[0]] || {}).nome || (x[0] === 0 ? "DA ASSEGNARE" : "Conto " + x[0])).trim());
+        out.push({ m, imp: d - a, contro: m.scritturaComposta ? "Scrittura composta" : (m.tipo === "giroconto" ? "Giroconto · " : "") + altri.join(", ") });
+      });
+    });
+    return out.sort((a, b) => b.m._data.localeCompare(a.m._data));
+  }, [st, conto.codice]);
+  return (
+    <Modal titolo={<><PillEnte id={ente} /> {conto.nome}</>} onClose={onClose} larghezza={860}>
+      <div className="kpi-grid" style={{ marginBottom: 14 }}>
+        <div className="kpi"><div className="label">Iniziale</div><div className="value">{fmtEuro(conto.ini)}</div></div>
+        <div className="kpi"><div className="label">Entrate</div><div className="value pos">{fmtEuro(conto.entrate)}</div></div>
+        <div className="kpi"><div className="label">Uscite</div><div className="value neg">{fmtEuro(conto.uscite)}</div></div>
+        <div className="kpi accent"><div className="label">Saldo</div><div className="value">{fmtEuro(conto.saldo)}</div></div>
+      </div>
+      <div className="tbl-wrap" style={{ boxShadow: "none", border: "1px solid var(--rule)" }}>
+        <table className="tbl">
+          <thead><tr><th style={{ width: 90 }}>Data</th><th>Descrizione</th><th>Contropartita</th><th className="num">Importo</th></tr></thead>
+          <tbody>
+            {righe.length === 0 && <tr><td colSpan={4} className="empty">Nessun movimento</td></tr>}
+            {righe.map((r, i) => (
+              <tr key={(r.m._id || "") + i}>
+                <td>{fmtData(r.m._data)}</td>
+                <td>{r.m.descrizione || <span className="muted">(senza descrizione)</span>}{r.m._ap && <span className="pill" style={{ marginLeft: 6 }}>apertura</span>}</td>
+                <td style={{ fontSize: 12 }}>{r.contro}</td>
+                <td className={"num " + (r.imp >= 0 ? "pos" : "neg")}>{r.imp >= 0 ? "+" : "−"}{fmt(Math.abs(r.imp))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Modal>
+  );
+}
+
+/* ============================================================
+   PAGINA: CONSOLIDATO MENSILE
+   ============================================================ */
+const MODI_CE = [["mese", "Solo il mese"], ["anno", "Da gennaio"], ["stagione", "Da settembre"]];
+
+function PageConsolidato({ arch, utente, onToast }) {
+  const [mese, setMese] = useState(() => addMesi(oggiISO().slice(0, 7), -1));
+  const [modo, setModo] = useState("mese");
+  const fine = fineMese(mese);
+  const per = periodoCE(mese, modo);
+  const richieste = useMemo(() => richiesteStagioni([fine], per.da, per.a), [fine, per.da, per.a]);
+  const { v, pronte, errori } = useStagioni(richieste);
+  const rett = useMemo(() => rettificheMese(arch, mese), [arch.rettifiche, mese]);
+  const res = useMemo(() => pronte ? calcolaConsolidato({ fineSP: fine, daCE: per.da, aCE: per.a, gruppi: arch.gruppi, rettifiche: rett }) : null,
+    [v, pronte, fine, per.da, per.a, arch.gruppi, rett]);
+  const chiusura = (arch.chiusure || {})[mese];
+  const futuro = mese > oggiISO().slice(0, 7);
+
+  const salva = async () => {
+    if (!res || !res.pronto) return;
+    if (chiusura && !confirm(`Il consolidato di ${nomeMese(mese)} è già stato salvato il ${fmtData(String(chiusura.salvatoIl || "").slice(0, 10))}.\nLo sovrascrivo con i dati di adesso?`)) return;
+    try {
+      await archRef(`chiusure/${mese}`).set(fotografia(res, mese, modo, per, utente));
+      onToast(`Consolidato di ${nomeMese(mese)} salvato`);
+    } catch (e) { onToast("Errore nel salvataggio: " + (e.message || e), "error"); }
+  };
+
+  return (
+    <div>
+      <div className="page-head">
+        <div>
+          <h2>Consolidato mensile</h2>
+          <div className="sub">Stato patrimoniale a fine {nomeMese(mese)} · conto economico {per.label}</div>
+        </div>
+        <div className="toolbar">
+          <button className="btn sm" onClick={() => setMese(addMesi(mese, -1))}>‹</button>
+          <input type="month" value={mese} onChange={e => e.target.value && setMese(e.target.value)} style={{ width: 160 }} />
+          <button className="btn sm" onClick={() => setMese(addMesi(mese, 1))}>›</button>
+          <Segmenti valore={modo} opzioni={MODI_CE} onChange={setModo} />
+        </div>
+      </div>
+
+      {!res || !res.pronto ? <Caricamento errori={errori} /> : (<>
+        <Avvisi lista={[
+          ...(futuro ? [{ tipo: "info", testo: "Il mese non è ancora finito: i numeri cambiano finché si registra." }] : []),
+          ...(chiusura ? [{ tipo: "ok", testo: `Consolidato salvato il ${fmtData(String(chiusura.salvatoIl || "").slice(0, 10))}${chiusura.utente ? " da " + chiusura.utente : ""} (conto economico: ${chiusura.periodoCE || "—"}). Se nel frattempo sono cambiati i dati, risalvalo.` }] : []),
+          ...res.avvisi,
+        ]} />
+
+        <div className="kpi-grid">
+          <div className="kpi accent"><div className="label">Liquidità del gruppo</div><div className="value"><Num v={res.liq.cons} /></div><div className="hint">a fine {nomeMese(mese)}</div></div>
+          <div className="kpi"><div className="label">Totale attivo</div><div className="value"><Num v={res.attivo.cons} /></div><div className="hint">dopo le elisioni</div></div>
+          <div className="kpi"><div className="label">Patrimonio netto</div><div className="value"><Num v={res.pn.cons} segno={-1} /></div><div className="hint">risultato in corso compreso</div></div>
+          <div className="kpi"><div className="label">Risultato {modo === "mese" ? "del mese" : "del periodo"}</div><div className="value"><Num v={res.risultatoCE.cons} /></div><div className="hint">{per.label}</div></div>
+        </div>
+
+        <div className="toolbar" style={{ marginTop: 14 }}>
+          <button className="btn primary" onClick={salva}>💾 Salva consolidato di {nomeMese(mese)}</button>
+          <button className="btn" onClick={() => esportaExcel(res, mese, per, rett)}>⬇ Excel</button>
+          <span className="muted" style={{ fontSize: 12 }}>{ENTI.map(e => `${e.breve}: ${etichettaEsercizio(e, res.enti[e.id].st.key)}`).join(" · ")}</span>
+        </div>
+
+        <h3 className="sec">Stato patrimoniale <span className="hint">a fine {nomeMese(mese)} · clicca una voce per vedere i conti</span></h3>
+        <TabellaProspetto sezioni={res.sp} piede={celle => (
+          <tr className="grand"><td>Quadratura (deve fare zero)</td>{celle(res.quadratura, 1)}</tr>
+        )} />
+        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Il risultato in corso di ciascun ente parte dall'inizio del suo esercizio (Futsal da settembre, Pro Loco da gennaio).</div>
+
+        <h3 className="sec">Conto economico <span className="hint">{per.label}</span></h3>
+        <TabellaProspetto sezioni={res.ce} piede={celle => (
+          <tr className="grand"><td>Risultato (ricavi − costi)</td>{celle({ v: res.risultatoCE.v, elim: res.risultatoCE.elim, rett: res.risultatoCE.rett, cons: res.risultatoCE.cons }, 1)}</tr>
+        )} />
+
+        <h3 className="sec">Partite infragruppo <span className="hint">i saldi tra Futsal e Pro Loco devono compensarsi</span></h3>
+        <TabellaRiconciliazione riconc={res.riconc} />
+
+        <h3 className="sec">Rettifiche manuali di {nomeMese(mese)} <span className="hint">per quello che le elisioni automatiche non coprono (es. soldi partiti da un ente e non ancora registrati dall'altro)</span></h3>
+        <Rettifiche mese={mese} lista={rett} res={res} utente={utente} onToast={onToast} />
+      </>)}
+    </div>
+  );
+}
+
+function TabellaRiconciliazione({ riconc }) {
+  const [aperto, setAperto] = useState(null);
+  if (!riconc.length) return <div className="card muted" style={{ fontSize: 13 }}>Nessun gruppo infragruppo impostato: indicali nella pagina <strong>Infragruppo</strong>, così crediti/debiti e ricavi/costi tra i due enti vengono eliminati in automatico.</div>;
+  const lato = v => zero(v) ? "0,00" : `${fmt(Math.abs(v))} ${v > 0 ? "D" : "A"}`;
+  return (
+    <div className="tbl-wrap">
+      <table className="tbl">
+        <thead><tr><th>Gruppo</th><th>Tipo</th>{ENTI.map(e => <th key={e.id} className="num">{e.breve}</th>)}<th className="num">Differenza</th><th></th></tr></thead>
+        <tbody>
+          {riconc.map(g => (
+            <Fragment key={g.id}>
+              <tr className="click" onClick={() => setAperto(aperto === g.id ? null : g.id)}>
+                <td><span className="caret">{aperto === g.id ? "▾" : "▸"}</span>{g.nome || <span className="muted">(senza nome)</span>}</td>
+                <td>{g.tipo === "SP" ? "Crediti/debiti" : "Ricavi/costi"}</td>
+                {ENTI.map(e => <td key={e.id} className="num">{lato(g.tot[e.id])}</td>)}
+                <td className="num">{zero(g.diff) ? "—" : lato(g.diff)}</td>
+                <td>{zero(g.diff) ? <span className="pill ok">quadra</span> : <span className="pill ko">da riconciliare</span>}</td>
+              </tr>
+              {aperto === g.id && g.dettaglio.map(d => (
+                <tr key={d.ente + d.codice} style={{ background: "#fdfdfb", fontSize: 12.5 }}>
+                  <td style={{ paddingLeft: 34 }} colSpan={2}><PillEnte id={d.ente} /> {d.codice} · {d.nome}</td>
+                  {ENTI.map(e => <td key={e.id} className="num">{e.id === d.ente ? lato(d.v) : ""}</td>)}
+                  <td colSpan={2}></td>
+                </tr>
+              ))}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+      <div className="muted" style={{ fontSize: 12, padding: "8px 12px" }}>D = saldo in dare, A = saldo in avere. Un credito della Pro Loco verso il Futsal (D) deve pareggiare il debito del Futsal verso la Pro Loco (A).</div>
+    </div>
+  );
+}
+
+function SceltaConto({ enteId, cm, valore, onChange }) {
+  const lista = Object.values(cm).sort((a, b) => a.codice - b.codice);
+  return (
+    <select value={valore === "" || valore === undefined ? "" : String(valore)} onChange={e => onChange(e.target.value)}>
+      <option value="">— conto —</option>
+      {lista.map(c => <option key={c.codice} value={c.codice}>{c.codice} · {String(c.nome || "").trim()} ({c.categoria || "—"})</option>)}
+    </select>
+  );
+}
+
+function Rettifiche({ mese, lista, res, utente, onToast }) {
+  const [modulo, setModulo] = useState(null);
+  const pianoDi = id => res.enti[id].cm;
+  const nuova = () => setModulo({ descrizione: "", righe: [{ ente: ENTI[0].id, codice: "", dare: "", avere: "" }, { ente: ENTI[1].id, codice: "", dare: "", avere: "" }] });
+  const setRiga = (i, k, val) => setModulo(m => ({ ...m, righe: m.righe.map((r, j) => j === i ? { ...r, [k]: val, ...(k === "ente" ? { codice: "" } : {}) } : r) }));
+  const totD = modulo ? modulo.righe.reduce((s, r) => s + numIn(r.dare), 0) : 0;
+  const totA = modulo ? modulo.righe.reduce((s, r) => s + numIn(r.avere), 0) : 0;
+  const valida = modulo && modulo.descrizione.trim() && !zero(totD) && zero(totD - totA) && modulo.righe.every(r => (zero(numIn(r.dare)) && zero(numIn(r.avere))) || r.codice !== "");
+  const salva = async () => {
+    if (!valida) return;
+    const righe = modulo.righe.filter(r => !(zero(numIn(r.dare)) && zero(numIn(r.avere)))).map(r => ({ ente: r.ente, codice: Number(r.codice), dare: r2(numIn(r.dare)), avere: r2(numIn(r.avere)) }));
+    try {
+      await archRef(`rettifiche/${mese}/${nuovoId()}`).set({ descrizione: modulo.descrizione.trim(), righe, creatoIl: new Date().toISOString(), utente: utente || "" });
+      setModulo(null); onToast("Rettifica registrata");
+    } catch (e) { onToast("Errore: " + (e.message || e), "error"); }
+  };
+  const elimina = async r => {
+    if (!confirm(`Elimino la rettifica "${r.descrizione}"?`)) return;
+    try { await archRef(`rettifiche/${mese}/${r.id}`).remove(); onToast("Rettifica eliminata"); } catch (e) { onToast("Errore: " + (e.message || e), "error"); }
+  };
+  const nomeConto = (ente, cod) => { const c = (res.enti[ente] || { cm: {} }).cm[cod]; return c ? `${cod} · ${String(c.nome || "").trim()}` : `Conto ${cod}`; };
+  return (
+    <div>
+      {lista.length === 0 && !modulo && <div className="card muted" style={{ fontSize: 13 }}>Nessuna rettifica per questo mese.</div>}
+      {lista.length > 0 && (
+        <div className="tbl-wrap" style={{ marginBottom: 10 }}>
+          <table className="tbl">
+            <thead><tr><th>Descrizione</th><th>Conto</th><th className="num">Dare</th><th className="num">Avere</th><th></th></tr></thead>
+            <tbody>
+              {lista.map(r => r.righe.map((rg, i) => (
+                <tr key={r.id + i} style={i === r.righe.length - 1 ? { borderBottom: "2px solid var(--rule-2)" } : null}>
+                  <td>{i === 0 ? <><strong>{r.descrizione}</strong><div className="muted" style={{ fontSize: 11 }}>{fmtData(String(r.creatoIl || "").slice(0, 10))}{r.utente ? " · " + r.utente : ""}</div></> : ""}</td>
+                  <td><PillEnte id={rg.ente} /> {nomeConto(rg.ente, Number(rg.codice))}</td>
+                  <td className="num">{zero(rg.dare) ? "" : fmt(rg.dare)}</td>
+                  <td className="num">{zero(rg.avere) ? "" : fmt(rg.avere)}</td>
+                  <td style={{ width: 40 }}>{i === 0 && <button className="btn ghost sm" title="Elimina" onClick={() => elimina(r)}>🗑</button>}</td>
+                </tr>
+              )))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {!modulo && <button className="btn" style={{ marginTop: 10 }} onClick={nuova}>+ Nuova rettifica</button>}
+      {modulo && (
+        <div className="card" style={{ marginTop: 10 }}>
+          <div className="field"><label>Descrizione</label><input value={modulo.descrizione} placeholder="es. Contributo Pro Loco pagato il 30/11, registrato dal Futsal a dicembre" onChange={e => setModulo(m => ({ ...m, descrizione: e.target.value }))} /></div>
+          {modulo.righe.map((r, i) => (
+            <div key={i} style={{ display: "grid", gridTemplateColumns: "120px 1fr 110px 110px 34px", gap: 8, marginBottom: 8, alignItems: "center" }}>
+              <select value={r.ente} onChange={e => setRiga(i, "ente", e.target.value)}>{ENTI.map(e => <option key={e.id} value={e.id}>{e.breve}</option>)}</select>
+              <SceltaConto enteId={r.ente} cm={pianoDi(r.ente)} valore={r.codice} onChange={val => setRiga(i, "codice", val)} />
+              <input placeholder="Dare" inputMode="decimal" value={r.dare} onChange={e => setRiga(i, "dare", e.target.value)} />
+              <input placeholder="Avere" inputMode="decimal" value={r.avere} onChange={e => setRiga(i, "avere", e.target.value)} />
+              <button className="btn ghost sm" disabled={modulo.righe.length <= 2} onClick={() => setModulo(m => ({ ...m, righe: m.righe.filter((_, j) => j !== i) }))}>✕</button>
+            </div>
+          ))}
+          <div className="toolbar" style={{ justifyContent: "space-between" }}>
+            <button className="btn sm" onClick={() => setModulo(m => ({ ...m, righe: [...m.righe, { ente: ENTI[0].id, codice: "", dare: "", avere: "" }] }))}>+ riga</button>
+            <span style={{ fontSize: 12.5 }}>Dare {fmt(totD)} · Avere {fmt(totA)} {zero(totD - totA) ? (zero(totD) ? "" : <span className="pill ok">quadra</span>) : <span className="pill ko">sbilancio {fmt(totD - totA)}</span>}</span>
+          </div>
+          <div className="toolbar" style={{ marginTop: 14 }}>
+            <button className="btn primary" disabled={!valida} onClick={salva}>Registra rettifica</button>
+            <button className="btn ghost" onClick={() => setModulo(null)}>Annulla</button>
+          </div>
+          <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Le rettifiche valgono solo nel consolidato di {nomeMese(mese)} e non toccano le contabilità dei due enti.</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Fotografia del consolidato da salvare nello storico
+function fotografia(res, mese, modo, per, utente) {
+  const piatta = (sezioni) => sezioni.flatMap(sz => sz.macro.map(m => ({
+    sez: sz.key, sezTitolo: sz.titolo, segno: sz.segno, macro: m.key, label: m.label,
+    ...Object.fromEntries(ENTI.map(e => [e.id, r2(m.tot.v[e.id])])), elim: r2(m.tot.elim), rett: r2(m.tot.rett), cons: r2(m.tot.cons),
+  })));
+  const t = x => ({ ...Object.fromEntries(ENTI.map(e => [e.id, r2(x.v[e.id])])), elim: r2(x.elim), rett: r2(x.rett), cons: r2(x.cons) });
+  return {
+    mese, modoCE: modo, periodoCE: per.label, salvatoIl: new Date().toISOString(), utente: utente || "", versione: APP_VERSION,
+    esercizi: Object.fromEntries(ENTI.map(e => [e.id, res.enti[e.id].st.key])),
+    liquidita: t(res.liq), attivo: t(res.attivo), passivo: t(res.passivo), pn: t(res.pn), risultatoCE: t(res.risultatoCE),
+    sp: piatta(res.sp), ce: piatta(res.ce),
+    infragruppo: res.riconc.map(g => ({ nome: g.nome, tipo: g.tipo, ...Object.fromEntries(ENTI.map(e => [e.id, r2(g.tot[e.id])])), diff: g.diff })),
+    avvisi: res.avvisi.map(a => a.testo),
+  };
+}
+
+/* ============================================================
+   EXCEL
+   ============================================================ */
+function esportaExcel(res, mese, per, rett) {
+  if (!window.XLSX) { alert("Libreria Excel non caricata: controlla la connessione."); return; }
+  const XL = window.XLSX;
+  const wb = XL.utils.book_new();
+  const H = { font: { bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "2B3440" } }, alignment: { horizontal: "center" } };
+  const B = { font: { bold: true } };
+  const S = { font: { bold: true }, fill: { fgColor: { rgb: "EFEDE6" } } };
+  const N = "#,##0.00;[Red]-#,##0.00";
+  const intest = ["Voce", ...ENTI.map(e => e.breve), "Elisioni", "Rettifiche", "Consolidato"];
+  const foglio = (titolo, sezioni, piede) => {
+    const rows = [[titolo], [], intest]; const stili = [];
+    const push = (cells, st) => { rows.push(cells); stili.push([rows.length - 1, st]); };
+    const val = (t, s) => [...ENTI.map(e => r2(t.v[e.id] * s)), r2(t.elim * s), r2(t.rett * s), r2(t.cons * s)];
+    sezioni.forEach(sz => {
+      push([sz.titolo.toUpperCase()], S);
+      sz.macro.forEach(m => {
+        push([m.label, ...val(m.tot, sz.segno)], B);
+        m.righe.forEach(r => push(["    " + (r.ente === "*" ? "Gruppo · " + r.nome : `${ENTE[r.ente].breve} · ${r.codice} ${r.nome}`), ...val(r.tot, sz.segno)], null));
+      });
+      push(["Totale " + sz.titolo.toLowerCase(), ...val(sz.tot, sz.segno)], S);
+    });
+    if (piede) push([piede[0], ...val(piede[1], 1)], S);
+    const ws = XL.utils.aoa_to_sheet(rows);
+    ws["!cols"] = [{ wch: 52 }, ...intest.slice(1).map(() => ({ wch: 15 }))];
+    const range = XL.utils.decode_range(ws["!ref"]);
+    for (let R = 0; R <= range.e.r; R++) for (let C = 0; C <= range.e.c; C++) {
+      const ref = XL.utils.encode_cell({ r: R, c: C }); const cell = ws[ref]; if (!cell) continue;
+      if (typeof cell.v === "number") cell.z = N;
+      if (R === 2) cell.s = H;
+      if (R === 0) cell.s = { font: { bold: true, sz: 14 } };
+    }
+    stili.forEach(([R, st]) => { if (!st) return; for (let C = 0; C <= range.e.c; C++) { const ref = XL.utils.encode_cell({ r: R, c: C }); if (ws[ref]) ws[ref].s = st; else ws[ref] = { t: "s", v: "", s: st }; } });
+    return ws;
+  };
+  XL.utils.book_append_sheet(wb, foglio(`Stato patrimoniale consolidato al ${fmtData(fineMese(mese))}`, res.sp, ["Quadratura", res.quadratura]), "Stato patrimoniale");
+  XL.utils.book_append_sheet(wb, foglio(`Conto economico consolidato · ${per.label}`, res.ce, ["Risultato (ricavi − costi)", res.risultatoCE]), "Conto economico");
+  const inf = [["Partite infragruppo"], [], ["Gruppo", "Tipo", ...ENTI.map(e => e.breve + " (D−A)"), "Differenza"]];
+  res.riconc.forEach(g => { inf.push([g.nome, g.tipo === "SP" ? "Crediti/debiti" : "Ricavi/costi", ...ENTI.map(e => r2(g.tot[e.id])), g.diff]); g.dettaglio.forEach(d => inf.push(["    " + ENTE[d.ente].breve + " · " + d.codice + " " + d.nome, "", ...ENTI.map(e => e.id === d.ente ? r2(d.v) : ""), ""])); });
+  inf.push([], ["Rettifiche manuali"], ["Descrizione", "Ente", "Conto", "Dare", "Avere"]);
+  rett.forEach(r => r.righe.forEach(rg => inf.push([r.descrizione, ENTE[rg.ente] ? ENTE[rg.ente].breve : rg.ente, rg.codice, Number(rg.dare) || 0, Number(rg.avere) || 0])));
+  const wsI = XL.utils.aoa_to_sheet(inf); wsI["!cols"] = [{ wch: 48 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+  XL.utils.book_append_sheet(wb, wsI, "Infragruppo");
+  XL.writeFile(wb, `Consolidato_${mese}.xlsx`);
+}
+
+/* ============================================================
+   PAGINA: INFRAGRUPPO
+   ============================================================ */
+const RE_SUGG = { futsal: /pro\s*-?\s*loco/i, proloco: /futsal|calcio\s*a\s*5|c5\b/i };
+
+function PageInfragruppo({ arch, onToast }) {
+  const oggi = oggiISO();
+  const richieste = useMemo(() => richiesteStagioni([oggi], null, null), [oggi]);
+  const { v, pronte, errori } = useStagioni(richieste);
+  const [modifica, setModifica] = useState(null);
+  const piani = useMemo(() => {
+    if (!pronte) return null;
+    return Object.fromEntries(ENTI.map(e => { const k = chiaveEsercizio(e, oggi); return [e.id, pianoConti(e.id, [esercizioPrecedente(e, k), k])]; }));
+  }, [v, pronte]);
+  const [mese, setMese] = useState(() => oggiISO().slice(0, 7));
+  const [modo, setModo] = useState("anno");
+  const per = periodoCE(mese, modo);
+  const rich2 = useMemo(() => richiesteStagioni([fineMese(mese)], per.da, per.a), [mese, per.da, per.a]);
+  const st2 = useStagioni(rich2);
+  const res = useMemo(() => st2.pronte ? calcolaConsolidato({ fineSP: fineMese(mese), daCE: per.da, aCE: per.a, gruppi: arch.gruppi, rettifiche: [] }) : null, [st2.v, st2.pronte, mese, per.da, per.a, arch.gruppi]);
+
+  const suggeriti = useMemo(() => {
+    if (!piani) return {};
+    const usati = Object.fromEntries(ENTI.map(e => [e.id, contiInfragruppo(arch.gruppi, e.id)]));
+    return Object.fromEntries(ENTI.map(e => [e.id, Object.values(piani[e.id]).filter(c => RE_SUGG[e.id] && RE_SUGG[e.id].test(String(c.nome || "")) && c.categoria !== CAT_LIQ && !usati[e.id].has(c.codice))]));
+  }, [piani, arch.gruppi]);
+  const nSugg = ENTI.reduce((s, e) => s + (suggeriti[e.id] || []).length, 0);
+
+  const salva = async g => {
+    if (!g.nome.trim()) { onToast("Dai un nome al gruppo", "error"); return; }
+    const id = g.id || nuovoId();
+    try {
+      await archRef(`infragruppo/${id}`).set({ nome: g.nome.trim(), tipo: g.tipo, nota: g.nota || "", conti: Object.fromEntries(ENTI.map(e => [e.id, g.conti[e.id] || []])), creatoIl: g.creatoIl || new Date().toISOString(), aggiornatoIl: new Date().toISOString() });
+      setModifica(null); onToast("Gruppo salvato");
+    } catch (e) { onToast("Errore: " + (e.message || e), "error"); }
+  };
+  const elimina = async g => {
+    if (!confirm(`Elimino il gruppo "${g.nome}"? I conti tornano a essere sommati senza elisione.`)) return;
+    try { await archRef(`infragruppo/${g.id}`).remove(); onToast("Gruppo eliminato"); } catch (e) { onToast("Errore: " + (e.message || e), "error"); }
+  };
+
+  return (
+    <div>
+      <div className="page-head">
+        <div><h2>Infragruppo</h2><div className="sub">Quali conti di un ente sono rapporti con l'altro: il consolidato li elimina in automatico</div></div>
+        <div className="toolbar"><button className="btn primary" disabled={!piani} onClick={() => setModifica({ nome: "", tipo: "SP", nota: "", conti: Object.fromEntries(ENTI.map(e => [e.id, []])) })}>+ Nuovo gruppo</button></div>
+      </div>
+      {!piani ? <Caricamento errori={errori} /> : (<>
+        <div className="avviso info">
+          Crea un gruppo per ogni rapporto tra i due enti. <strong>Crediti/debiti</strong>: per esempio il credito della Pro Loco verso il Futsal e il debito del Futsal verso la Pro Loco.
+          {" "}<strong>Ricavi/costi</strong>: per esempio il contributo che la Pro Loco paga (costo) e il Futsal incassa (ricavo).
+          Se i due lati non sono uguali, la differenza resta visibile nel consolidato finché non la sistemi.
+        </div>
+        {nSugg > 0 && (
+          <div className="avviso">
+            <strong>Conti che sembrano rapporti tra i due enti</strong> (dal nome) e non sono ancora in un gruppo:{" "}
+            {ENTI.map(e => (suggeriti[e.id] || []).map(c => <span key={e.id + c.codice} style={{ marginRight: 8, whiteSpace: "nowrap" }}><PillEnte id={e.id} /> {c.codice} · {String(c.nome).trim()}</span>))}
+          </div>
+        )}
+        {arch.gruppi.length === 0 && <div className="card empty">Nessun gruppo ancora.</div>}
+        <div style={{ display: "grid", gap: 10 }}>
+          {arch.gruppi.map(g => (
+            <div key={g.id} className="card" style={{ padding: "14px 18px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                <div><strong>{g.nome}</strong> <span className="pill">{g.tipo === "SP" ? "Crediti/debiti" : "Ricavi/costi"}</span>{g.nota && <div className="muted" style={{ fontSize: 12 }}>{g.nota}</div>}</div>
+                <div className="toolbar"><button className="btn sm" onClick={() => setModifica({ ...g, conti: { ...g.conti } })}>Modifica</button><button className="btn sm danger" onClick={() => elimina(g)}>Elimina</button></div>
+              </div>
+              <div className="grid2" style={{ marginTop: 8, fontSize: 12.5 }}>
+                {ENTI.map(e => (
+                  <div key={e.id}><PillEnte id={e.id} />{" "}
+                    {g.conti[e.id].length === 0 ? <span className="muted">nessun conto</span> : g.conti[e.id].map(c => { const x = piani[e.id][c]; return <span key={c} style={{ marginRight: 8 }}>{c} · {x ? String(x.nome).trim() : <span className="neg">conto non trovato</span>}</span>; })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h3 className="sec">Verifica dei saldi</h3>
+        <div className="toolbar" style={{ marginBottom: 10 }}>
+          <input type="month" value={mese} onChange={e => e.target.value && setMese(e.target.value)} style={{ width: 160 }} />
+          <Segmenti valore={modo} opzioni={MODI_CE} onChange={setModo} />
+          <span className="muted" style={{ fontSize: 12 }}>crediti/debiti a fine {nomeMese(mese)} · ricavi/costi {per.label}</span>
+        </div>
+        {res && res.pronto ? <TabellaRiconciliazione riconc={res.riconc} /> : <Caricamento errori={st2.errori} />}
+      </>)}
+      {modifica && piani && <ModuloGruppo g={modifica} piani={piani} gruppi={arch.gruppi} suggeriti={suggeriti} onSave={salva} onClose={() => setModifica(null)} />}
+    </div>
+  );
+}
+
+function ModuloGruppo({ g: g0, piani, gruppi, suggeriti, onSave, onClose }) {
+  const [g, setG] = useState(g0);
+  const [cerca, setCerca] = useState({});
+  const altrove = useMemo(() => Object.fromEntries(ENTI.map(e => [e.id, contiInfragruppo(gruppi.filter(x => x.id !== g0.id), e.id)])), [gruppi]);
+  const toggle = (enteId, cod) => setG(x => { const s = new Set(x.conti[enteId] || []); s.has(cod) ? s.delete(cod) : s.add(cod); return { ...x, conti: { ...x.conti, [enteId]: [...s].sort((a, b) => a - b) } }; });
+  return (
+    <Modal titolo={g0.id ? "Modifica gruppo infragruppo" : "Nuovo gruppo infragruppo"} onClose={onClose} larghezza={900}>
+      <div className="row2">
+        <div className="field"><label>Nome</label><input value={g.nome} placeholder="es. Crediti/debiti Pro Loco ↔ Futsal" onChange={e => setG({ ...g, nome: e.target.value })} /></div>
+        <div className="field"><label>Tipo</label>
+          <select value={g.tipo} onChange={e => setG({ ...g, tipo: e.target.value, conti: Object.fromEntries(ENTI.map(x => [x.id, []])) })}>
+            <option value="SP">Crediti / debiti (stato patrimoniale)</option>
+            <option value="CE">Ricavi / costi (conto economico)</option>
+          </select>
+        </div>
+      </div>
+      <div className="field"><label>Nota (facoltativa)</label><input value={g.nota || ""} onChange={e => setG({ ...g, nota: e.target.value })} /></div>
+      <div className="grid2">
+        {ENTI.map(e => {
+          const q = (cerca[e.id] || "").toLowerCase();
+          const sugg = new Set((suggeriti[e.id] || []).map(c => c.codice));
+          const lista = Object.values(piani[e.id])
+            .filter(c => areaConto(c) === g.tipo && c.categoria !== CAT_LIQ)
+            .filter(c => !q || `${c.codice} ${c.nome}`.toLowerCase().includes(q))
+            .sort((a, b) => (sugg.has(b.codice) - sugg.has(a.codice)) || a.codice - b.codice);
+          return (
+            <div key={e.id}>
+              <div className="field" style={{ marginBottom: 6 }}><label><span className="dot" style={{ background: e.colore }} /> Conti {e.nome}</label><input placeholder="Cerca…" value={cerca[e.id] || ""} onChange={x => setCerca({ ...cerca, [e.id]: x.target.value })} /></div>
+              <div className="chk-list">
+                {lista.length === 0 && <div className="empty">Nessun conto</div>}
+                {lista.map(c => {
+                  const sel = (g.conti[e.id] || []).includes(c.codice);
+                  const occupato = altrove[e.id].has(c.codice);
+                  return (
+                    <label key={c.codice} className={sel ? "sel" : ""} style={occupato && !sel ? { opacity: .5 } : null}>
+                      <input type="checkbox" checked={sel} onChange={() => toggle(e.id, c.codice)} />
+                      <span>{sugg.has(c.codice) && <span className="star">★ </span>}{c.codice} · {String(c.nome || "").trim()}{occupato ? " (già in un altro gruppo)" : ""}</span>
+                      <span className="cat">{c.categoria}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>★ = il nome fa pensare a un rapporto con l'altro ente. Un conto può stare in un solo gruppo.</div>
+      <div className="toolbar" style={{ marginTop: 16 }}>
+        <button className="btn primary" onClick={() => onSave(g)}>Salva gruppo</button>
+        <button className="btn ghost" onClick={onClose}>Annulla</button>
+      </div>
+    </Modal>
+  );
+}
+
+/* ============================================================
+   PAGINA: STORICO DELLE CHIUSURE MENSILI
+   ============================================================ */
+function PageStorico({ arch, onToast }) {
+  const [vedi, setVedi] = useState(null);
+  const lista = Object.entries(arch.chiusure || {}).filter(([, c]) => c && typeof c === "object").map(([k, c]) => ({ ...c, mese: c.mese || k })).sort((a, b) => b.mese.localeCompare(a.mese));
+  const g = (o, k) => (o && typeof o[k] === "number") ? o[k] : 0;
+  const elimina = async c => {
+    if (!confirm(`Elimino il consolidato salvato di ${nomeMese(c.mese)}?`)) return;
+    try { await archRef(`chiusure/${c.mese}`).remove(); onToast("Eliminato"); } catch (e) { onToast("Errore: " + (e.message || e), "error"); }
+  };
+  const crono = [...lista].reverse();
+  return (
+    <div>
+      <div className="page-head"><div><h2>Storico consolidati</h2><div className="sub">I consolidati mensili salvati, per confrontare i mesi</div></div></div>
+      {lista.length === 0 ? <div className="card empty">Nessun consolidato salvato. Dalla pagina <strong>Consolidato mensile</strong> usa “Salva consolidato” a fine mese.</div> : (<>
+        {crono.length > 1 && <div className="card" style={{ marginBottom: 16 }}><GraficoLiquidita mesi={crono.map(c => c.mese)} serie={Object.fromEntries(ENTI.map(e => [e.id, crono.map(c => g(c.liquidita, e.id))]))} /></div>}
+        <div className="tbl-wrap">
+          <table className="tbl">
+            <thead><tr><th>Mese</th><th className="num">Liquidità gruppo</th><th className="num">Totale attivo</th><th className="num">Patrimonio netto</th><th className="num">Risultato CE</th><th>Periodo CE</th><th>Salvato</th><th></th></tr></thead>
+            <tbody>
+              {lista.map(c => (
+                <tr key={c.mese} className="click" onClick={() => setVedi(c)}>
+                  <td style={{ fontWeight: 600, textTransform: "capitalize" }}>{nomeMese(c.mese)}</td>
+                  <td className="num"><Num v={g(c.liquidita, "cons")} /></td>
+                  <td className="num"><Num v={g(c.attivo, "cons")} /></td>
+                  <td className="num"><Num v={g(c.pn, "cons")} segno={-1} /></td>
+                  <td className="num"><Num v={g(c.risultatoCE, "cons")} /></td>
+                  <td style={{ fontSize: 12 }}>{c.periodoCE}</td>
+                  <td style={{ fontSize: 12 }} className="muted">{fmtData(String(c.salvatoIl || "").slice(0, 10))}{c.utente ? " · " + c.utente : ""}</td>
+                  <td onClick={e => e.stopPropagation()}><button className="btn ghost sm" onClick={() => elimina(c)}>🗑</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>)}
+      {vedi && <DettaglioChiusura c={vedi} onClose={() => setVedi(null)} />}
+    </div>
+  );
+}
+function DettaglioChiusura({ c, onClose }) {
+  const tab = (righe, titolo) => {
+    const sezioni = []; arr(righe).forEach(r => { let s = sezioni.find(x => x.key === r.sez); if (!s) { s = { key: r.sez, titolo: r.sezTitolo, righe: [] }; sezioni.push(s); } s.righe.push(r); });
+    return (
+      <>
+        <h3 className="sec">{titolo}</h3>
+        <div className="tbl-wrap" style={{ boxShadow: "none", border: "1px solid var(--rule)" }}>
+          <table className="tbl">
+            <thead><tr><th>Voce</th>{ENTI.map(e => <th key={e.id} className="num">{e.breve}</th>)}<th className="num">Elisioni</th><th className="num">Rettifiche</th><th className="num">Consolidato</th></tr></thead>
+            <tbody>
+              {sezioni.map(s => (
+                <Fragment key={s.key}>
+                  <tr style={{ background: "var(--bg)", fontWeight: 700, fontSize: 11.5, textTransform: "uppercase" }}><td colSpan={ENTI.length + 4}>{s.titolo}</td></tr>
+                  {s.righe.map(r => (
+                    <tr key={r.macro}><td>{r.label}</td>{ENTI.map(e => <td key={e.id} className="num"><Num v={r[e.id]} segno={r.segno} /></td>)}<td className="num"><Num v={r.elim} segno={r.segno} vuotoSeZero /></td><td className="num"><Num v={r.rett} segno={r.segno} vuotoSeZero /></td><td className="num" style={{ fontWeight: 600 }}><Num v={r.cons} segno={r.segno} /></td></tr>
+                  ))}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    );
+  };
+  return (
+    <Modal titolo={`Consolidato di ${nomeMese(c.mese)}`} onClose={onClose} larghezza={920}>
+      <div className="muted" style={{ fontSize: 12.5 }}>Salvato il {fmtData(String(c.salvatoIl || "").slice(0, 10))}{c.utente ? " da " + c.utente : ""} · {ENTI.map(e => `${e.breve} ${(c.esercizi || {})[e.id] || ""}`).join(" · ")} · conto economico: {c.periodoCE}</div>
+      {arr(c.avvisi).length > 0 && <div style={{ marginTop: 10 }}>{arr(c.avvisi).map((a, i) => <div key={i} className="avviso">{a}</div>)}</div>}
+      {tab(c.sp, "Stato patrimoniale")}
+      {tab(c.ce, "Conto economico")}
+    </Modal>
+  );
+}
+
+/* ============================================================
+   APP
+   ============================================================ */
+const PAGINE = [
+  ["dashboard", "◉", "Dashboard"],
+  ["consolidato", "▤", "Consolidato mensile"],
+  ["infragruppo", "⇄", "Infragruppo"],
+  ["storico", "☰", "Storico"],
+];
+
+function App({ auth }) {
+  const [pagina, setPagina] = useState(() => { try { return localStorage.getItem("consolidato:pagina") || "dashboard"; } catch (e) { return "dashboard"; } });
+  const [toast, showToast] = useToast();
+  const arch = useArchivio();
+  const utente = (auth.proloco && auth.proloco.email) || "";
+  useEffect(() => { try { localStorage.setItem("consolidato:pagina", pagina); } catch (e) {} }, [pagina]);
+  const [online, setOnline] = useState({});
+  useEffect(() => {
+    const offs = ENTI.map(e => { const r = FB[e.id].db.ref(".info/connected"); const cb = r.on("value", s => setOnline(o => ({ ...o, [e.id]: !!s.val() }))); return () => r.off("value", cb); });
+    return () => offs.forEach(f => f());
+  }, []);
+  const esci = async () => {
+    if (!confirm("Esco da tutte e due le contabilità su questo dispositivo?")) return;
+    chiudiStagioni();
+    await Promise.all(ENTI.map(e => FB[e.id].auth.signOut().catch(() => {})));
+  };
+  return (
+    <div>
+      <div className="topbar">
+        <h1>Consolidato <span className="sub">Futsal Fabbrico + Pro Loco Fabbrico</span></h1>
+        <div className="conn">{ENTI.map(e => <span key={e.id} title={online[e.id] ? "Collegato in tempo reale" : "Non collegato"}><i style={{ background: online[e.id] ? "#7fd18f" : "#e9a23b" }} />{e.breve}</span>)}</div>
+        <button onClick={esci}>Esci</button>
+      </div>
+      <div className="layout">
+        <nav className="sidebar">
+          <div className="lab">Gruppo</div>
+          {PAGINE.map(([k, ico, l]) => <button key={k} className={"navlink " + (pagina === k ? "active" : "")} onClick={() => setPagina(k)}><span className="ico">{ico}</span>{l}</button>)}
+          <div className="foot">v{APP_VERSION} · sola lettura sulle due contabilità</div>
+        </nav>
+        <main className="main">
+          {arch.errore && <div className="avviso ko">Non riesco a leggere le impostazioni del consolidato ({arch.errore}). Controlla che il tuo utente Pro Loco sia attivo.</div>}
+          {pagina === "dashboard" && <PageDashboard arch={arch} />}
+          {pagina === "consolidato" && <PageConsolidato arch={arch} utente={utente} onToast={showToast} />}
+          {pagina === "infragruppo" && <PageInfragruppo arch={arch} onToast={showToast} />}
+          {pagina === "storico" && <PageStorico arch={arch} onToast={showToast} />}
+        </main>
+      </div>
+      <Toast t={toast} />
+    </div>
+  );
+}
+
+function Root() {
+  const [auth, setAuth] = useState(() => Object.fromEntries(ENTI.map(e => [e.id, undefined])));
+  useEffect(() => {
+    const offs = ENTI.map(e => FB[e.id].auth.onAuthStateChanged(u => setAuth(a => ({ ...a, [e.id]: u || null }))));
+    return () => offs.forEach(f => typeof f === "function" && f());
+  }, []);
+  if (ENTI.some(e => auth[e.id] === undefined)) return <div className="splash">Caricamento…</div>;
+  if (ENTI.some(e => !auth[e.id])) return <Login auth={auth} />;
+  return <App auth={auth} />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Root />);
+</script>
+</body>
+</html>
